@@ -353,6 +353,30 @@ final class LumenRenderedEvidenceTests: XCTestCase {
         }
     }
 
+    /// The stars move, so one can touch a window button, and the two are one shape in the picture.
+    func testAStarThatTouchesAWindowButtonIsNoText() throws {
+        let frame = CGRect(x: 0, y: 0, width: 240, height: 180), button = CGRect(x: 10, y: 160, width: 14, height: 14)
+        // The button alone; a star at its lower edge; something as large as a letter there.
+        for (mark, fails) in [(CGRect.zero, false), (CGRect(x: 15, y: 157, width: 3, height: 3), false),
+                              (CGRect(x: 13, y: 152, width: 6, height: 8), true)] {
+            let context = try XCTUnwrap(CGContext(data: nil, width: 480, height: 360, bitsPerComponent: 8,
+                bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.scaleBy(x: 2, y: 2)
+            context.setFillColor(NSColor.white.cgColor)
+            context.fill(frame)
+            context.setFillColor(CGColor(gray: 0.3, alpha: 1))
+            context.fillEllipse(in: button)
+            context.fill(mark)
+            var capture = LumenRenderedAudit.Capture(image: try XCTUnwrap(context.makeImage()), frame: frame,
+                usable: CGRect(x: 0, y: 0, width: 240, height: 148), chrome: CGRect(x: 0, y: 148, width: 240, height: 32),
+                exclusions: [button], elements: [], clips: [], drawingBounds: [], margin: nil, scaffoldMargins: [], reports: [])
+            capture.starfields = [frame]
+            let result = try LumenRenderedAudit.analyze(capture)
+            XCTAssertEqual(result.findings.contains { $0.rule == "rendered-chrome" }, fails, "\(mark): \(result.findings)")
+        }
+    }
+
     func testNarrowOwnedSurfaceBetweenHistogramSamplesIsBackground() throws {
         let window = CGRect(x: 0, y: 0, width: 1024, height: 1024)
         let left = CGRect(x: 0, y: 0, width: 8, height: 1024)

@@ -8,11 +8,7 @@
 # silent. So this reads what the build printed and marks each file with a warning as changed: it is
 # compiled again, and says so again, until the warning is gone. A build folder that this script has not
 # filled itself may hide older ones, so there it compiles everything, once.
-#
-# One message passes: Xcode 27.3 says for each asset catalog that it doesn't know the minimum of Package.swift,
-# which stands for macOS 27.4. It goes once Xcode knows 27.4 and Package.swift says so.
 set -uo pipefail
-known='warning: The minimum deployment target is set to 27.3.99, but the platform only knows how to compile for macOS 27.3'
 scratch=.build
 next=
 for argument in "$@"; do
@@ -44,7 +40,7 @@ swift build "$@" --build-tests -Xswiftc -warnings-as-errors 2>&1 | tee "$log"
 status=${PIPESTATUS[0]}
 [[ "$status" == 0 ]] || exit "$status"
 touch "$seen"
-warnings=$(printed | grep -E '(^|[[:space:]])warning: ' | grep -vF '`- warning: ' | grep -vE "$known\$" | sed "s|^$(pwd -P)/||" | sort -u)
+warnings=$(printed | grep -E '(^|[[:space:]])warning: ' | grep -vF '`- warning: ' | sed "s|^$(pwd -P)/||" | sort -u)
 [[ -n "$warnings" ]] || exit 0
 echo "error: the build passed with warnings; correct them:"
 sed 's/^/error: /' <<<"$warnings"

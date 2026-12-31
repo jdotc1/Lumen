@@ -1,6 +1,6 @@
 # Reordering on macOS 27
 
-Package.swift requires macOS 27.4, so Lumen uses SwiftUI's reorder APIs directly, without
+Package.swift requires macOS 27.0, so Lumen uses SwiftUI's reorder APIs directly, without
 availability branches.
 
 ## What reorders

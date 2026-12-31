@@ -169,7 +169,7 @@ final class LumenRowClicksTests: XCTestCase {
             ("a click on another selected row", [5], { self.click(5, at: 10.1, interval: 0.05) }),
             ("a ⌘-click", [2, 5], { self.clicks.click(3, .toggle, selection: self.selection) }),
             ("a ⇧-click", [2, 3, 5, 6, 7], { self.clicks.click(7, .extend, selection: self.selection) }),
-            ("the menu", [2, 3, 5], { self.clicks.pressForMenu(2, control: false, selection: self.selection) }),
+            ("the menu", [2, 3, 5], { self.clicks.pressForMenu(2, selection: self.selection) }),
             ("a click below the rows", [], { self.clicks.clear(self.selection) }),
             ("the app", [9], { self.selected.value = [9] }),
             ("the list going away", [2, 3, 5], { self.clicks.forget() }),
@@ -179,6 +179,7 @@ final class LumenRowClicksTests: XCTestCase {
             clicks.forget()
             clicks.order = { Array(0..<12) }
             selected.value = [2, 3, 5]
+            clicks.press()   // the button goes down first, as before every click
             click(3, at: 10, interval: 0.05)
             XCTAssertTrue(clicks.isWaiting, name)
             event()
@@ -204,13 +205,15 @@ final class LumenRowClicksTests: XCTestCase {
         selected.value = [2, 3, 77]
         XCTAssertEqual(clicks.targets(3, selection), [2, 3])
         XCTAssertEqual(clicks.targets(8, selection), [8])
-        clicks.pressForMenu(3, control: false, selection: selection)
+        clicks.pressForMenu(3, selection: selection)
         XCTAssertEqual(selected.value, [2, 3, 77], "A right-click on the selection keeps it")
-        clicks.pressForMenu(8, control: true, selection: selection)
+        click(3, at: 9)
+        XCTAssertFalse(clicks.isWaiting, "The click that opened the menu isn't one on the row")
+        clicks.pressForMenu(8, selection: selection)
         XCTAssertEqual(selected.value, [8])
         selected.value = [7, 8]
         click(8, at: 10)
-        XCTAssertFalse(clicks.isWaiting, "The Control-click that opened the menu isn't a click on the row")
+        XCTAssertFalse(clicks.isWaiting, "Nor is it when it selected the row")
         click(8, at: 11)
         XCTAssertTrue(clicks.isWaiting)
         clicks.forget()
@@ -223,7 +226,7 @@ final class LumenRowClicksTests: XCTestCase {
         XCTAssertEqual(one.value, 4)
         clicks.click(4, at: .zero, time: 1.1, interval: 0.5, selection: selection, actions: opens)
         XCTAssertEqual(opened, [[4]])
-        clicks.pressForMenu(6, control: false, selection: selection)
+        clicks.pressForMenu(6, selection: selection)
         XCTAssertEqual(one.value, 6)
     }
 }
@@ -404,6 +407,8 @@ final class LumenTableSelectionTests: LumenRowListCase {
             window.sendEvent(try event(.rightMouseDown, 40, y(2), in: window))
             window.sendEvent(try event(.rightMouseUp, 40, y(2), in: window))
             settle(window)
+            // As long as a click on a selected row waits before it selects that row alone.
+            RunLoop.current.run(until: Date().addingTimeInterval(NSEvent.doubleClickInterval + 0.2))
             XCTAssertEqual(model.value, [1, 2])
             window.sendEvent(try event(.rightMouseDown, 40, y(4), in: window))
             window.sendEvent(try event(.rightMouseUp, 40, y(4), in: window))

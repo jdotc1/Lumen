@@ -176,7 +176,7 @@ final class LumenRowClicks<ID: Hashable> {
 
     func click(_ id: ID, at place: CGPoint, event: NSEvent? = nil, time: TimeInterval = ProcessInfo.processInfo.systemUptime,
                interval: TimeInterval, selection: LumenListSelection<ID>, actions: LumenRowActions<ID>) {
-        if opensMenu { return opensMenu = false }   // a Control-click, which opened the menu
+        if opensMenu { return opensMenu = false }   // the click that opened the menu
         let previous = last, time = Self.time(of: event, after: last?.time, now: time)
         forget()
         if let previous, previous.id == id, time - previous.time <= interval,
@@ -207,13 +207,13 @@ final class LumenRowClicks<ID: Hashable> {
     }
 
     /// The mouse button that opens the menu went down: a row that isn't selected is, before the menu shows.
-    func pressForMenu(_ id: ID, control: Bool, selection: LumenListSelection<ID>) {
+    func pressForMenu(_ id: ID, selection: LumenListSelection<ID>) {
         forget()
-        opensMenu = control
+        opensMenu = true   // its click can arrive as one on the row, too
         if !selection.contains(id) { apply(id, .plain, to: selection) }
     }
 
-    /// An ordinary press, so what a Control-click left behind doesn't swallow the click it starts.
+    /// An ordinary press, so what a click for the menu left behind doesn't swallow the click it starts.
     func press() { opensMenu = false }
 
     /// A click below the last row.
@@ -272,7 +272,7 @@ private struct LumenRowMenuModifier<ID: Hashable>: ViewModifier {
             content
                 .contextMenu { LumenRowMenu(id: id, selection: selection, clicks: clicks, menu: menu) }
                 .gesture(LumenMenuPress(
-                    onPress: { control in if isEnabled { clicks.pressForMenu(id, control: control, selection: selection) } },
+                    onPress: { if isEnabled { clicks.pressForMenu(id, selection: selection) } },
                     onOrdinaryPress: { clicks.press() }))
         } else {
             content
@@ -293,7 +293,7 @@ private struct LumenRowMenu<ID: Hashable>: View {
 
 /// Tells of the press that opens a context menu, before AppKit asks for the menu.
 private struct LumenMenuPress: NSGestureRecognizerRepresentable {
-    let onPress: (_ control: Bool) -> Void
+    let onPress: () -> Void
     let onOrdinaryPress: () -> Void
 
     func makeNSGestureRecognizer(context: Context) -> Recognizer {
@@ -309,16 +309,16 @@ private struct LumenMenuPress: NSGestureRecognizerRepresentable {
 
     /// Fails at once: it only listens, and leaves the click to everyone else.
     final class Recognizer: NSGestureRecognizer {
-        var onPress: ((Bool) -> Void)?
+        var onPress: (() -> Void)?
         var onOrdinaryPress: (() -> Void)?
 
         override func rightMouseDown(with event: NSEvent) {
-            onPress?(false)
+            onPress?()
             state = .failed
         }
 
         override func mouseDown(with event: NSEvent) {
-            if event.modifierFlags.contains(.control) { onPress?(true) } else { onOrdinaryPress?() }
+            if event.modifierFlags.contains(.control) { onPress?() } else { onOrdinaryPress?() }
             state = .failed
         }
     }

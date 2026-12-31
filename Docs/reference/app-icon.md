@@ -93,7 +93,7 @@ why vector layers, simple shapes and system effects are appropriate for these ic
 ## What the check proves
 
 `Scripts/icon-check.sh` delegates to `Design/icon-check.py`. Its `xcrun actool` invocation matches
-`Scripts/install-catalog.sh`: platform `macosx`, deployment target `27.3.99` (macOS 27.4, the way Xcode 27.3 accepts it), `--app-icon`, and
+`Scripts/install-catalog.sh`: platform `macosx`, deployment target `27.0`, `--app-icon`, and
 `--output-partial-info-plist`. It builds in a temporary folder under `Design/` and removes that
 folder on exit. Nonzero compiler status, warnings/errors, missing products, a mismatched app-icon
 name, or missing appearance stacks fail the check. `assetutil --info` inspects the compiled CAR.

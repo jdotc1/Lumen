@@ -81,7 +81,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='.icon-check-', dir=ROOT / 'Design') as work:
         work = Path(work)
         command = ['xcrun', 'actool', str(icon), '--compile', str(work), '--platform', 'macosx',
-                   '--minimum-deployment-target', '27.3.99', '--app-icon', name,
+                   '--minimum-deployment-target', '27.0', '--app-icon', name,
                    '--output-partial-info-plist', str(work / 'partial.plist')]
         report['actool_command'] = command
         result = run(command, preview / 'actool.log')

@@ -563,7 +563,10 @@ public enum LumenRenderedAudit {
             // Vision may combine several window buttons into one apparent punctuation line.
             // Ignore only when all foreground belongs to the actual native exclusions.
             guard regions.contains(where: { $0.intersects(rect) }) else { return false }
-            return pixels.unexcludedInk(in: rect, exclusions: regions) == 0
+            if pixels.unexcludedInk(in: rect, exclusions: regions) == 0 { return true }
+            // A star that passes right beside a window button is one shape with it.
+            return capture.starfields.contains { $0.intersects(rect) }
+                && pixels.unexcludedParts(in: rect, exclusions: regions).allSatisfy(isStar)
         }
         func inkFrame(_ line: Line) -> CGRect {
             if let cached = measuredInk[line.inkRegion] { return cached }
@@ -1266,6 +1269,29 @@ public enum LumenRenderedAudit {
                 if !exclusions.contains(where: { $0.contains(point) }) { return 1 }
             } }
             return 0
+        }
+        /// The connected pieces of the ink that the exclusions leave.
+        func unexcludedParts(in rect: CGRect, exclusions: [CGRect]) -> [CGRect] {
+            let (x0, y0, x1, y1) = region(rect)
+            guard x1 > x0, y1 > y0 else { return [] }
+            let bg = background(rect.insetBy(dx: -3, dy: -3))
+            var left = Set<Int>(), parts: [CGRect] = []
+            for y in y0..<y1 { for x in x0..<x1 where ink(x, y, bg) {
+                let location = point(x, y)
+                if !exclusions.contains(where: { $0.contains(location) }) { left.insert(y * width + x) }
+            } }
+            while let start = left.popFirst() {
+                var queue = [start], minX = start % width, maxX = minX, minY = start / width, maxY = minY
+                while let pixel = queue.popLast() {
+                    let x = pixel % width, y = pixel / width
+                    minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
+                    for (nextX, nextY) in [(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)] where nextX >= x0 && nextX < x1 {
+                        if left.remove(nextY * width + nextX) != nil { queue.append(nextY * width + nextX) }
+                    }
+                }
+                parts.append(screenRect(minX, minY, maxX + 1, maxY + 1))
+            }
+            return parts
         }
         /// Ink bounds searched a quarter of the band's height above and below it; nil when there
         /// is none, or when it reaches the top or bottom of the search and may continue.

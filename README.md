@@ -16,7 +16,7 @@ Use **LumenTokens** for UI-independent theme data and validation, **LumenUI** fo
 
 Lumen has its own plans and serves apps with different workflows and identities.
 
-- **macOS 27.4+**, Swift 6.1+ toolchain, SwiftUI first with AppKit where it matters.
+- **macOS 27.0+**, Swift 6.1+ toolchain, SwiftUI first with AppKit where it matters.
 - **Design:** `Design/LumenAppTemplate.icon` and `Design/app-icon-build.py` provide client app icons; `Docs/reference/app-icon.md` covers generation, native checks and appearance previews.
 - **`LumenTokens`:** tokens, packs, registry, themes, validator, export. Plain Swift, no UI.
 - **`LumenUI`:** theme store, palette environment, metrics, density, components, and the theme
@@ -175,7 +175,7 @@ Add the package dependency and import `LumenUI` in your window content.
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/jdotc1/Lumen.git", from: "2.1.0")   // or .package(path: "../Lumen")
+.package(url: "https://github.com/jdotc1/Lumen.git", from: "2.1.1")   // or .package(path: "../Lumen")
 // target
 .product(name: "LumenUI", package: "Lumen")
 ```

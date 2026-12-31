@@ -1,6 +1,6 @@
 # Document window
 
-The package targets macOS 27.4 directly: no `FileDocument` fallback or availability branch.
+The package targets macOS 27.0 directly: no `FileDocument` fallback or availability branch.
 
 ## Availability and launch
 

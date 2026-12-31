@@ -2,7 +2,7 @@
 
 `LumenIntents` is an optional library product depending on `LumenUI`. Only clients of this product link Apple's
 AppIntents framework; `LumenUI`, `LumenTokens` and `LumenConformance` gain no dependency on it.
-The minimum is macOS 27.4, so there are no availability branches.
+The minimum is macOS 27.0, so there are no availability branches.
 
 ## Configuration
 

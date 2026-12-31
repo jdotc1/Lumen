@@ -1,7 +1,7 @@
 # Menu bar panel
 
 The menu bar and expanded-window lifecycle belong to macOS. Lumen draws the panel inside a
-SwiftUI `MenuBarExtra` with `.menuBarExtraStyle(.window)`. Deployment is macOS 27.4.
+SwiftUI `MenuBarExtra` with `.menuBarExtraStyle(.window)`. Deployment is macOS 27.0.
 
 ## Expanded interface: not used
 

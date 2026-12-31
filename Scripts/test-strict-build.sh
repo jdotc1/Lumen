@@ -50,12 +50,5 @@ try "a warning that Swift turns into an error stops the build" 1 "error: "
 write "$clean"
 try "the build passes once the warning is gone" 0 "Build complete"
 try "and passes again" 0 "Build complete"
-# A minimum that Xcode's asset catalogs don't know yet, once with only that message and once with a planted one too.
-mkdir -p Sources/Planted/Assets.xcassets && echo '{"info":{"author":"xcode","version":1}}' > Sources/Planted/Assets.xcassets/Contents.json
-sed -i '' -e 's/\.macOS(\.v15)/.macOS("27.3.99")/' -e 's/\.target(name: "Planted")/.target(name: "Planted", resources: [.process("Assets.xcassets")])/' Package.swift
-sed -i '' 's/6\.0/6.1/' Package.swift
-try "the message about the minimum passes" 0 "only knows how to compile for macOS 27.3"
-write "$kept"
-try "a warning beside it is found" 1 "error: Sources/Planted/Planted.swift:5:"
 wait
 [[ ! -e "$work/failed" ]] || exit 1

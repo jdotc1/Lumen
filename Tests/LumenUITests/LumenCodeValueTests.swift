@@ -16,6 +16,12 @@ final class LumenCodeValueTests: XCTestCase {
             if let field = view as? NSTextField { return field }
             return view.subviews.lazy.compactMap { textField(in: $0) }.first
         }
+        // On a busy Mac SwiftUI can put the field in after the first layout.
+        let end = Date().addingTimeInterval(10)
+        while textField(in: host) == nil, Date() < end {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.02))
+            host.layoutSubtreeIfNeeded()
+        }
         let field = try XCTUnwrap(textField(in: host))
         XCTAssertEqual(field.attributedStringValue.string, original, "Selection and copying retain the source identifier")
         XCTAssertEqual(field.toolTip, original)

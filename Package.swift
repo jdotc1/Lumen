@@ -4,8 +4,7 @@ import PackageDescription
 let package = Package(
     name: "Lumen",
     defaultLocalization: "en",
-    // macOS 27.4. Xcode 27.3 accepts no minimum above 27.3.99, which no macOS 27.3 reaches.
-    platforms: [.macOS("27.3.99")],
+    platforms: [.macOS("27.0")],
     products: [
         .library(name: "LumenTokens", targets: ["LumenTokens"]),
         .library(name: "LumenUI", targets: ["LumenUI"]),

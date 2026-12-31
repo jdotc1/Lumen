@@ -43,5 +43,5 @@ python3 Design/symbols/gen.py --demo Sources/LumenCatalog/Resources/Glyphs.xcass
 Then validate with Apple's asset compiler:
 
 ```bash
-xcrun actool <catalog> --compile "$(mktemp -d)" --platform macosx --minimum-deployment-target 27.3.99
+xcrun actool <catalog> --compile "$(mktemp -d)" --platform macosx --minimum-deployment-target 27.0
 ```

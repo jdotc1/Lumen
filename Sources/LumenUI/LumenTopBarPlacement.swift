@@ -120,6 +120,29 @@ struct LumenTopBarMark: NSViewRepresentable {
 /// layout on macOS 27, packing the panels left when the status overflows, even with a high-priority
 /// native spacer.
 struct LumenToolbarPriorities: NSViewRepresentable {
+    /// Whether SwiftUI counts the title bar band in the minimum it gives a full-size window. It does from
+    /// macOS 27.3. Before that the window came out one band short of its content, so there it is measured.
+    static var systemCountsBand: Bool = if #available(macOS 27.3, *) { true } else { measuresBand() }
+
+    /// Asks SwiftUI itself, with a window that never shows: 100 pt of content below the band. Without a
+    /// telling answer the band counts as left out.
+    static func measuresBand(regions: SafeAreaRegions = .all) -> Bool {
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 200, height: 200),
+                              styleMask: [.titled, .resizable, .fullSizeContentView], backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let host = NSHostingView(rootView: Color.clear.frame(minWidth: 100, minHeight: 100))
+        host.sizingOptions = [.minSize]
+        host.safeAreaRegions = regions
+        window.contentView = host
+        window.contentView?.superview?.layoutSubtreeIfNeeded()
+        host.updateConstraintsForSubtreeIfNeeded()
+        host.layoutSubtreeIfNeeded()
+        defer { window.contentView = nil }
+        return max(window.contentMinSize.height, host.fittingSize.height) > 100.5
+    }
+
+    @Environment(\.lumenWindowRootScope) private var scope
+
     func makeNSView(context: Context) -> PriorityView { PriorityView() }
 
     static func dismantleNSView(_ nsView: PriorityView, coordinator: ()) {
@@ -128,13 +151,17 @@ struct LumenToolbarPriorities: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: PriorityView, context: Context) {
+        nsView.scope = scope
         nsView.schedule()
     }
 
     final class PriorityView: NSView {
+        weak var scope: LumenWindowRootScope?
+
         override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
         private weak var observed: NSWindow?
+        private var minimum: NSKeyValueObservation?
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
@@ -146,23 +173,44 @@ struct LumenToolbarPriorities: NSViewRepresentable {
                 for name in [NSWindow.willStartLiveResizeNotification, NSWindow.didResizeNotification] {
                     NotificationCenter.default.addObserver(self, selector: #selector(windowChanged), name: name, object: window)
                 }
+                if !LumenToolbarPriorities.systemCountsBand {
+                    minimum = window.observe(\.contentMinSize) { [weak self] _, _ in MainActor.assumeIsolated { self?.schedule() } }
+                }
             }
             schedule()
         }
 
         @objc private func windowChanged(_ note: Notification) {
             LumenToolbarPriorities.apply(in: window)
+            countBand()
         }
 
         func schedule() {
             // The toolbar's items exist once SwiftUI has installed them, after this update.
             DispatchQueue.main.async { [weak self] in
                 LumenToolbarPriorities.apply(in: self?.window)
+                self?.countBand()
             }
         }
 
         func releaseWindow() {
+            LumenWindowMinimum.remove(self, from: observed)
+            minimum = nil
             observed = nil
+        }
+
+        /// The content lays out under the band. Where SwiftUI leaves the band out of the window's minimum, a
+        /// window at that minimum would slide its content up under the toolbar. A minimum that the app sets has
+        /// the room the app wants.
+        private func countBand() {
+            guard !LumenToolbarPriorities.systemCountsBand, let window else { return }
+            // SwiftUI's own number: the window's has the band in it once a bar has asked for that.
+            let height = LumenWindowMinimum.own(of: window).height
+            guard LumenNativeWindowChrome.setsUp(window, for: scope), window.styleMask.contains(.fullSizeContentView),
+                  let host = window.contentView as? any LumenHostingView, host.sizingOptions.contains(.minSize), height > 0
+            else { return LumenWindowMinimum.remove(self, from: window) }
+            let band = window.frame.height - window.contentLayoutRect.height
+            LumenWindowMinimum.of(window).set(.init(frame: CGSize(width: 0, height: height + band)), for: self)
         }
     }
 

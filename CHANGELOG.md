@@ -11,6 +11,17 @@ the people moving an app's pin:
 
 Apps pin exact commits; each release names its commit and tag.
 
+## 2.1.1 (2026-12-31)
+
+### Added
+- Lumen runs on macOS 27.0 and later again; 2.0.0 and 2.1.0 required 27.4. An app can lower its own minimum to 27.0.
+
+### Fixed
+- A right-click on one of several selected rows leaves them all selected, also where no menu opens.
+- On macOS 27.0 to 27.2, a window's smallest size has room for its title bar again, whether or not SwiftUI counts it.
+  2.0.0 left this out with those versions.
+- The layout check no longer takes a star of the welcome window for text when it touches a window button.
+
 ## 2.1.0 (2026-12-31)
 
 ### Visual
