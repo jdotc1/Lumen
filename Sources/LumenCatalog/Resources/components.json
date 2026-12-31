@@ -1,0 +1,4034 @@
+[
+ {
+  "name": "Windows",
+  "intro": "Choose by what the window holds: one tool, a saved document, a collection to browse, a project with a bottom panel, or steps done in order. A few actions under a menu bar icon take the menu bar panel. Give each window its matching scene modifier.",
+  "see": [
+   "LumenWelcomeView",
+   ".lumenSettingsScene",
+   "LumenTopBar",
+   ".lumenPaletteRoot"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenUtilityWindow"
+    ],
+    "use": "A single window for one job, with a sidebar, content, inspector and status line as you need them.",
+    "instead": "`LumenLibraryWindow` for browsing many items; `LumenWorkspaceWindow` for a bottom panel.",
+    "part": "",
+    "shown": [
+     "Utility Window"
+    ],
+    "code": "@State private var panels = LumenUtilityPanels(sidebar: true, inspector: true)\n\nLumenUtilityWindow(panels: $panels) {\n    FileList()\n} sidebar: {\n    FolderList()\n} inspector: {\n    FileInfo()\n} statusBar: {\n    Text(\"42 files\")\n} topLeading: {\n    Text(\"Downloads\")\n}"
+   },
+   {
+    "names": [
+     ".lumenUtilityScene"
+    ],
+    "use": "The scene setup for a utility window: no separate title bar, and a minimum size from its content.",
+    "instead": "",
+    "part": "LumenUtilityWindow",
+    "shown": [
+     "Utility Window"
+    ],
+    "code": "Window(\"File Checker\", id: \"checker\") {\n    UtilityScreen().lumenPaletteRoot()\n}\n.lumenUtilityScene()"
+   },
+   {
+    "names": [
+     "LumenWorkspaceWindow"
+    ],
+    "use": "A project window with a sidebar, a main editor, an inspector and a bottom panel that hide.",
+    "instead": "`LumenUtilityWindow` for a tool with no bottom panel; `LumenDocumentWindow` for one file.",
+    "part": "",
+    "shown": [
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var panels = LumenWorkspacePanels(leading: true, bottom: true, trailing: true)\n\nLumenWorkspaceWindow(panels: $panels) {\n    EditorArea()\n} sidebar: {\n    FolderList()\n} inspector: {\n    FileInfo()\n} bottom: {\n    ConsoleOutput()\n} topLeading: {\n    Text(\"Website\")\n}"
+   },
+   {
+    "names": [
+     ".lumenWorkspaceScene"
+    ],
+    "use": "The scene setup for a workspace window: a compact top bar and a minimum size from its content.",
+    "instead": "",
+    "part": "LumenWorkspaceWindow",
+    "shown": [
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "Window(\"Project\", id: \"project\") {\n    WorkspaceScreen().lumenPaletteRoot()\n}\n.lumenWorkspaceScene()"
+   },
+   {
+    "names": [
+     "LumenDocumentWindow"
+    ],
+    "use": "A window of a document-based app, with the document's name and edited state in the title bar.",
+    "instead": "`LumenUtilityWindow` when there is no file that the person opens and saves.",
+    "part": "",
+    "shown": [
+     "Document Window"
+    ],
+    "code": "@State private var title = \"Trip Notes\"\n@State private var text = \"Pack the camera.\"\n\nLumenDocumentWindow(title: $title, isModified: true) {\n    TextEditor(text: $text)\n} statusBar: {\n    Text(\"3 words\")\n}"
+   },
+   {
+    "names": [
+     ".lumenDocumentScene"
+    ],
+    "use": "The scene setup for a `DocumentGroup`, which keeps the system's window tabs.",
+    "instead": "",
+    "part": "LumenDocumentWindow",
+    "shown": [
+     "Document Window"
+    ],
+    "code": "DocumentGroup(newDocument: NoteFile()) { file in\n    NoteScreen(text: file.$document.text).lumenPaletteRoot()\n}\n.lumenDocumentScene()"
+   },
+   {
+    "names": [
+     "LumenLibraryWindow"
+    ],
+    "use": "Browsing a collection such as photos or books, with a list of sources and details of the choice.",
+    "instead": "`LumenUtilityWindow` for a tool that isn't about picking items from a collection.",
+    "part": "",
+    "shown": [
+     "Library Window"
+    ],
+    "code": "@State private var panels = LumenLibraryPanels(sourceList: true, detail: true)\n\nLumenLibraryWindow(panels: $panels) {\n    PhotoGrid()\n} sourceList: {\n    AlbumList()\n} detail: {\n    PhotoDetails()\n} statusBar: {\n    Text(\"128 photos\")\n} topLeading: {\n    Text(\"Photos\")\n}"
+   },
+   {
+    "names": [
+     ".lumenLibraryScene"
+    ],
+    "use": "The scene setup for a library window: no separate title bar, and a minimum size from its content.",
+    "instead": "",
+    "part": "LumenLibraryWindow",
+    "shown": [
+     "Library Window"
+    ],
+    "code": "Window(\"Library\", id: \"library\") {\n    LibraryScreen().lumenPaletteRoot()\n}\n.lumenLibraryScene()"
+   },
+   {
+    "names": [
+     "LumenMenuBarPanel"
+    ],
+    "use": "A small panel that opens from a menu bar icon, with your content above Settings and Quit.",
+    "instead": "`LumenUtilityWindow` for work that needs a real window.",
+    "part": "",
+    "shown": [
+     "Menu Bar Panel"
+    ],
+    "code": "// Place this in a MenuBarExtra that uses .menuBarExtraStyle(.window).\nLumenMenuBarPanel(\"Backup\") {\n    Text(\"Last backup finished at 9:41.\")\n    Button(\"Back Up Now\") { startBackup() }\n        .buttonStyle(.lumenPrimary)\n}"
+   },
+   {
+    "names": [
+     "LumenWizardWindow"
+    ],
+    "use": "Setup or installation done in ordered pages, with Go Back, Continue and Cancel.",
+    "instead": "`LumenWizardStep` for one choice in a sheet; `LumenSheet` for a single form.",
+    "part": "",
+    "shown": [
+     "Wizard Window"
+    ],
+    "code": "private let pages = [\n    LumenWizardPage(id: \"folder\", title: \"Choose a Folder\"),\n    LumenWizardPage(id: \"review\", title: \"Review\"),\n]\n@State private var current = 0\n\nLumenWizardWindow(pages: pages, current: $current,\n                  onCancel: { closeSetup() }, onFinish: { finishSetup() }) { page in\n    Text(page.id == \"folder\" ? \"Pick where your music lives.\" : \"Ready to import.\")\n}"
+   },
+   {
+    "names": [
+     ".lumenWizardScene"
+    ],
+    "use": "The scene setup for a wizard window: a titled window that can't shrink below the wizard.",
+    "instead": "",
+    "part": "LumenWizardWindow",
+    "shown": [
+     "Wizard Window"
+    ],
+    "code": "Window(\"Set Up\", id: \"setup\") {\n    SetupScreen().lumenPaletteRoot()\n}\n.lumenWizardScene()"
+   },
+   {
+    "names": [
+     "LumenWizardSummary"
+    ],
+    "use": "The last page of a wizard, listing what was chosen before the person finishes.",
+    "instead": "",
+    "part": "LumenWizardWindow",
+    "shown": [
+     "Wizard Window"
+    ],
+    "code": "LumenWizardSummary([\n    (label: \"Folder\", value: \"~/Music\"),\n    (label: \"Songs\", value: \"1,204\"),\n])"
+   },
+   {
+    "names": [
+     ".lumenWizardPreferredSize"
+    ],
+    "use": "A wizard that should open larger than its minimum size.",
+    "instead": "",
+    "part": "LumenWizardWindow",
+    "shown": [],
+    "code": "SetupScreen()\n    .lumenWizardPreferredSize(CGSize(width: 800, height: 560))"
+   },
+   {
+    "names": [
+     ".lumenWindowChrome"
+    ],
+    "use": "A themed title bar in a window that doesn't get one from `.lumenPaletteRoot`.",
+    "instead": "`.lumenPaletteRoot` in most apps, because it adds the same title bar itself.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "// It glows while the window is active only in the `.drawn` chrome style.\nEditorArea()\n    .lumenWindowChrome()"
+   },
+   {
+    "names": [
+     "LumenTitlebarBackground"
+    ],
+    "use": "Coloring a top bar that you draw yourself under a hidden title bar, as a title bar would be.",
+    "instead": "`.lumenWindowChrome` when the window has the system toolbar.",
+    "part": "",
+    "shown": [
+     "Workspace"
+    ],
+    "code": "Text(\"Inbox\")\n    .frame(maxWidth: .infinity, minHeight: 44)\n    .background(LumenTitlebarBackground())"
+   },
+   {
+    "names": [
+     "LumenWindowDragArea"
+    ],
+    "use": "Letting people drag or double-click a title bar that you draw yourself, like a real one.",
+    "instead": "`LumenTopBar` for a ready top bar, which already handles this.",
+    "part": "",
+    "shown": [],
+    "code": "Text(\"Inbox\")\n    .frame(maxWidth: .infinity, minHeight: 44)\n    .background(LumenWindowDragArea())"
+   },
+   {
+    "names": [
+     ".lumenPreservesExpandedToolbar"
+    ],
+    "use": "A window that must keep a two-row system toolbar, which Lumen otherwise makes a single row.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "EditorArea()\n    .lumenPaletteRoot()\n    .lumenPreservesExpandedToolbar(true)"
+   },
+   {
+    "names": [
+     ".lumenKeepsWindowFrame"
+    ],
+    "use": "A window whose size and place your app saves and sets itself, so that it comes back exactly as it was.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "EditorArea()\n    .lumenPaletteRoot()\n    .lumenKeepsWindowFrame()"
+   }
+  ]
+ },
+ {
+  "name": "Welcome and About",
+  "intro": "Ask where the greeting appears: in a window of its own, or inside a window that has nothing open yet. The rest serve first run and identity: setup steps, tools, permissions, drops, icon, About.",
+  "see": [
+   "LumenWizardWindow",
+   "LumenEmptyHero",
+   "LumenIconTile",
+   "LumenEmptyState"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenWelcomeView"
+    ],
+    "use": "The content of a welcome window shown before anything is open, with main actions and recents.",
+    "instead": "`LumenWelcomePanel` for a greeting inside a window that is already open.",
+    "part": "",
+    "shown": [
+     "Welcome",
+     "Welcome Window",
+     "Document Welcome Window"
+    ],
+    "code": "@AppStorage(\"showWelcome\") private var showAtLaunch = true\nprivate let recents = [\n    LumenRecentItem(title: \"Field Notes\", detail: \"~/Documents/Field Notes\"),\n]\n\n// Place this in a Window with .windowStyle(.hiddenTitleBar).\nLumenWelcomeView(\n    appName: \"Notebook\", tagline: \"Notes in order.\", markSymbol: \"book.closed.fill\",\n    actions: [\n        LumenWelcomeAction(\"New Notebook\", systemImage: \"plus\", hue: .hueOrange,\n                           isPrimary: true) { newNotebook() },\n        LumenWelcomeAction(\"Open…\", systemImage: \"folder.fill\", hue: .hueBlue) {\n            openFile()\n        },\n    ],\n    recents: recents, showAtLaunch: $showAtLaunch,\n    onOpenRecent: { item in openRecent(item.detail) })"
+   },
+   {
+    "names": [
+     "LumenWelcomePanel"
+    ],
+    "use": "Greeting people by your app's name inside a window that has nothing open yet.",
+    "instead": "`LumenEmptyHero` when one main button should stand out; `LumenWelcomeView` for its own window.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "LumenWelcomePanel(\n    appName: \"Notebook\", tagline: \"Open a notebook to start.\",\n    markSymbol: \"book.closed.fill\",\n    actions: [\n        LumenWelcomeAction(\"Open…\", systemImage: \"folder.fill\", hue: .hueBlue) {\n            openFile()\n        },\n    ])"
+   },
+   {
+    "names": [
+     ".lumenWelcomeMinimumSize"
+    ],
+    "use": "A welcome window that needs a minimum size other than the usual 700 by 440 points.",
+    "instead": "",
+    "part": "LumenWelcomeView",
+    "shown": [],
+    "code": "WelcomeScreen()\n    .lumenWelcomeMinimumSize(CGSize(width: 600, height: 400))"
+   },
+   {
+    "names": [
+     ".lumenWelcomeRecentColumnWidth"
+    ],
+    "use": "A wider or narrower list of recents, for example when file paths are long.",
+    "instead": "",
+    "part": "LumenWelcomeView",
+    "shown": [],
+    "code": "WelcomeScreen()\n    .lumenWelcomeRecentColumnWidth(360)"
+   },
+   {
+    "names": [
+     "LumenAboutCommands"
+    ],
+    "use": "Replacing the About menu item so its panel shows your copyright line, link and credits.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "// Pass your own, or the panel names Lumen's author. The link's label doesn't change.\nLumenAboutCommands(copyrightHolder: \"Your Name\",\n                   profileURL: URL(string: \"https://example.com\")!,\n                   credits: \"Icons by the design team.\")"
+   },
+   {
+    "names": [
+     "LumenStarfield"
+    ],
+    "use": "A slowly drifting field of stars behind a launch or title screen that you design yourself.",
+    "instead": "`LumenWelcomeView` or `LumenEmptyHero` when you want a ready screen; both have it.",
+    "part": "",
+    "shown": [
+     "Welcome",
+     "Welcome Window"
+    ],
+    "code": "ZStack {\n    LumenStarfield(seed: 7)\n    Text(\"Season Two\").font(.largeTitle)\n}\n.frame(height: 240)"
+   },
+   {
+    "names": [
+     "LumenAppIcon"
+    ],
+    "use": "Showing a large app icon made from a symbol when you have no icon artwork.",
+    "instead": "`LumenIconTile` for a small tile in a row, header or list.",
+    "part": "",
+    "shown": [
+     "Components"
+    ],
+    "code": "LumenAppIcon(\"book.closed.fill\", hue: .hueOrange, size: 128)"
+   },
+   {
+    "names": [
+     "LumenWizardStep"
+    ],
+    "use": "A step in a sheet where the person picks one of a few things and goes to the next step.",
+    "instead": "`LumenWizardWindow` for a whole setup with pages of any content.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var selection: String?\n\nLumenWizardStep(\"Add an Account\", choices: [\n    LumenWizardChoice(id: \"mail\", title: \"Email\", systemImage: \"envelope.fill\",\n                      hue: .hueBlue),\n    LumenWizardChoice(id: \"cal\", title: \"Calendar\", systemImage: \"calendar\",\n                      hue: .hueRed),\n], selection: $selection, step: 1, of: 2,\n   onCancel: { closeSheet() }, onNext: { showNextStep() })"
+   },
+   {
+    "names": [
+     "LumenPermissionsGrid"
+    ],
+    "use": "Editing Unix file permissions as checkboxes or as an octal number.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var mode = 0o644\n\nLumenPermissionsGrid(mode: $mode)"
+   },
+   {
+    "names": [
+     "LumenManagedToolRow"
+    ],
+    "use": "A helper tool that your app can install, listed with its version and a menu of actions.",
+    "instead": "`LumenIntegrationRow` for one people switch on; `LumenItemCard` for things to browse.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var state = LumenToolInstallState.available\n\nLumenManagedToolRow(\"Spelling Pack\", version: \"2.1\",\n                    detail: \"Checks spelling in more languages.\",\n                    state: state, onInstall: { state = .installing }) {\n    Button(\"Copy Link\") { copyLink() }\n}"
+   },
+   {
+    "names": [
+     "LumenDropZone"
+    ],
+    "use": "Marking where people can drag files or items, in a place where your code takes the drop.",
+    "instead": "`LumenEmptyState` for an empty area that doesn't accept drops.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "@State private var isTargeted = false\n\nLumenDropZone(\"Drop photos here\", isTargeted: isTargeted)\n    .dropDestination(for: URL.self) { urls, _ in\n        importPhotos(urls)\n        return true\n    } isTargeted: { isTargeted = $0 }"
+   }
+  ]
+ },
+ {
+  "name": "Splits and Panels",
+  "intro": "Ask what is being divided: two views that share space, document panes with tabs, lists stacked in a sidebar, or a panel that hides under the content. The rest size columns and serve those panels.",
+  "see": [
+   "LumenWorkspaceWindow",
+   "LumenMasterDetail",
+   "LumenPanelTabs",
+   "LumenPanelToggles"
+  ],
+  "entries": [
+   {
+    "names": [
+     ".lumenBottomPanel"
+    ],
+    "use": "A console or log under the main view that can be hidden and resized by dragging.",
+    "instead": "`LumenProportionalSplit` when both parts always show and keep their shares.",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var showsLog = true\n\nEditorArea()\n    .toolbar { LumenPanelToggle(edge: .bottom, isOn: $showsLog) }\n    .lumenBottomPanel(isPresented: $showsLog) { LogView() }"
+   },
+   {
+    "names": [
+     ".lumenSidebarColumn"
+    ],
+    "use": "The sidebar column of a split view that you lay out yourself, with the sidebar background.",
+    "instead": "`.lumenColumn` for any other column.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window"
+    ],
+    "code": "HSplitView {\n    FolderList()\n        .lumenSidebarColumn()\n    EditorArea()\n}"
+   },
+   {
+    "names": [
+     ".lumenColumn"
+    ],
+    "use": "Giving a column of an `HSplitView` a minimum width, so the window can't squeeze it away.",
+    "instead": "`.lumenSidebarColumn` for the sidebar.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window"
+    ],
+    "code": "HSplitView {\n    FileList()\n        .lumenColumn(min: 200, ideal: 260, max: 360)\n    EditorArea()\n        .lumenColumn(min: 320)\n}"
+   },
+   {
+    "names": [
+     "LumenProportionalSplit"
+    ],
+    "use": "Two views with a draggable divider that keep their share of the space as the window resizes.",
+    "instead": "`.lumenBottomPanel` for a part that hides; `.lumenColumn` for set column widths.",
+    "part": "",
+    "shown": [
+     "Components"
+    ],
+    "code": "@AppStorage(\"previewRatio\") private var ratio = 0.6\n\nLumenProportionalSplit(ratio: $ratio, minimumFirst: 160, minimumSecond: 100) {\n    EditorArea()\n} second: {\n    PreviewArea()\n}"
+   },
+   {
+    "names": [
+     "LumenSplitEditor"
+    ],
+    "use": "Working on several documents side by side, each pane with its own tabs.",
+    "instead": "`LumenDocumentTabBar` for one set of tabs without splits.",
+    "part": "",
+    "shown": [
+     "Workspace"
+    ],
+    "code": "@State private var layout = LumenEditorLayout(panes: [\n    LumenEditorPane(tabs: [\n        LumenDocumentTab(id: \"note-1\", title: \"Ideas\", systemImage: \"doc.text\"),\n    ]),\n])\n\nLumenSplitEditor(layout: $layout) { pane in\n    Text(pane.tabs.first { $0.id == pane.selection }?.title ?? \"Nothing open\")\n}"
+   },
+   {
+    "names": [
+     "LumenStackedSidebar"
+    ],
+    "use": "Two or more lists that share one sidebar, each with a header that collapses it.",
+    "instead": "`LumenSidebarSwitcher` to show one at a time; `LumenSidebarSection` for plain groups.",
+    "part": "",
+    "shown": [
+     "Workspace"
+    ],
+    "code": "@State private var collapsed: Set<String> = []\n\nLumenStackedSidebar([\n    LumenStackedPane(id: \"lists\", title: \"Playlists\", systemImage: \"music.note.list\") {\n        PlaylistList()\n    },\n    LumenStackedPane(id: \"queue\", title: \"Up Next\", systemImage: \"forward.fill\",\n                     count: 0, emptyMessage: \"Nothing queued\") {\n        QueueList()\n    },\n], collapsed: $collapsed)"
+   },
+   {
+    "names": [
+     "LumenPanelBar"
+    ],
+    "use": "The header of a panel, with its name, its current state and the actions that apply to it.",
+    "instead": "`LumenPanelTabs` to switch views in a panel; `LumenStatusStrip` above a code pane.",
+    "part": "",
+    "shown": [
+     "Binary Inspector Window",
+     "Split Workspace Window"
+    ],
+    "code": "LumenPanelBar(\"Import\", systemImage: \"square.and.arrow.down\", status: \"3 files waiting\",\n              secondary: [LumenBarAction(\"Clear\") { clearQueue() }],\n              primary: LumenBarAction(\"Start\") { startImport() })"
+   },
+   {
+    "names": [
+     "LumenPanelDeckControls"
+    ],
+    "use": "Choosing which of several bottom panels to show, from a status bar that stays visible.",
+    "instead": "`LumenPanelTabs` for tabs inside the panel; `LumenPanelToggles` when there is only one.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "private let decks = [\n    LumenPanelDeck(id: \"log\", title: \"Activity\", systemImage: \"text.alignleft\"),\n    LumenPanelDeck(id: \"errors\", title: \"Problems\", systemImage: \"exclamationmark.triangle\"),\n]\n@State private var selection = \"log\"\n@State private var isPresented = false\n\nLumenPanelDeckControls(decks: decks, selection: $selection, isPresented: $isPresented)"
+   },
+   {
+    "names": [
+     ".lumenPanelCommands"
+    ],
+    "use": "Letting the View menu show and hide the panels of a window that you lay out yourself.",
+    "instead": "`LumenWorkspaceWindow` or another window type, which does this for its own panels.",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "Split Workspace Window"
+    ],
+    "code": "@State private var showsSidebar = true\n@State private var showsInspector = false\n\n// The app's scene also needs .commands { LumenViewCommands() }.\nEditorArea()\n    .lumenPanelCommands(leading: $showsSidebar, trailing: $showsInspector)\n    .lumenMenuOwnsShortcuts()"
+   },
+   {
+    "names": [
+     ".lumenPaneCommands"
+    ],
+    "use": "Putting each pane of your sidebar in the View menu, with Command-1, Command-2 and so on.",
+    "instead": "`.lumenPanelCommands` to show or hide whole regions.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "private let panes = [\n    LumenSidebarItem(id: \"files\", title: \"Folders\", systemImage: \"folder\"),\n    LumenSidebarItem(id: \"find\", title: \"Search\", systemImage: \"magnifyingglass\"),\n]\n@State private var pane = \"files\"\n\n// The app's scene also needs .commands { LumenViewCommands() }.\nEditorArea()\n    .lumenPaneCommands(panes, selection: $pane)"
+   },
+   {
+    "names": [
+     ".lumenColumnContent"
+    ],
+    "use": "Having Lumen's layout checks report content that is wider than a column you built.",
+    "instead": "`.lumenColumn` when you need to set the column's width.",
+    "part": "",
+    "shown": [
+     "Binary Inspector Window",
+     "Library Window"
+    ],
+    "code": "FileList()\n    .lumenColumnContent(\"File list\")\n    .frame(minWidth: 220, maxWidth: 360)"
+   }
+  ]
+ },
+ {
+  "name": "Tabs",
+  "intro": "Ask what a tab switches. Open files are document tabs, views of one thing are a mode switcher, parts of a panel are panel tabs and pages of one box are a tabbed box. The content tab bar is the strip that holds tabs at the top of a pane.",
+  "see": [
+   "LumenSplitEditor",
+   "LumenSegmentedControl",
+   "LumenSidebarSwitcher",
+   ".lumenSettingsTab"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenDocumentTabBar"
+    ],
+    "use": "Several open files or pages that people switch between and close.",
+    "instead": "`LumenSplitEditor` for side-by-side panes that each have tabs.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "@State private var selection: String? = \"doc-1\"\n@State private var tabs = [\n    LumenDocumentTab(id: \"doc-1\", title: \"Itinerary.md\", systemImage: \"doc.text\"),\n    LumenDocumentTab(id: \"doc-2\", title: \"Budget.csv\", systemImage: \"tablecells\",\n                     isEdited: true),\n]\n\nLumenDocumentTabBar(tabs, selection: $selection) { tab in\n    tabs.removeAll { $0.id == tab.id }\n    if selection == tab.id { selection = tabs.first?.id }\n}"
+   },
+   {
+    "names": [
+     "LumenModeSwitcher"
+    ],
+    "use": "A few ways of viewing the same content, such as list, grid and map.",
+    "instead": "`LumenSegmentedControl` for a choice in a form; `LumenPanelTabs` to switch panel content.",
+    "part": "",
+    "shown": [
+     "Debugger",
+     "Editor",
+     "Sheets & Settings",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var mode = \"List\"\n\nLumenModeSwitcher(selection: $mode, options: [\"List\", \"Grid\", \"Map\"], style: .pill,\n                  title: { $0 })"
+   },
+   {
+    "names": [
+     ".lumenModeSwitcherPlacement"
+    ],
+    "use": "A switcher that takes toolbar colors while it sits in a pane, or pane colors in a top bar.",
+    "instead": "",
+    "part": "LumenModeSwitcher",
+    "shown": [],
+    "code": "@State private var mode = \"Edit\"\n\nLumenModeSwitcher(selection: $mode, options: [\"Edit\", \"Preview\"], title: { $0 })\n    .lumenModeSwitcherPlacement(.content)"
+   },
+   {
+    "names": [
+     "LumenContentTabBar"
+    ],
+    "use": "The strip at the top of a pane that holds its view switcher or document tabs.",
+    "instead": "`LumenDocumentTabBar` alone when the pane has only file tabs and no extra buttons.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var mode = \"Write\"\n\nLumenContentTabBar {\n    LumenModeSwitcher(selection: $mode, options: [\"Write\", \"Preview\"],\n                      style: .underline, title: { $0 })\n} trailing: {\n    Button(\"Share\") { shareNote() }\n}"
+   },
+   {
+    "names": [
+     "LumenPanelTabs"
+    ],
+    "use": "Switching what a side or bottom panel shows, with an icon on each tab.",
+    "instead": "`LumenDocumentTabBar` for things people close; `LumenSidebarSwitcher` in a sidebar.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "@State private var selection = \"info\"\n\nLumenPanelTabs(selection: $selection, tabs: [\n    LumenPanelTab(id: \"info\", title: \"Details\", systemImage: \"info.circle\"),\n    LumenPanelTab(id: \"history\", title: \"History\", systemImage: \"clock\"),\n])"
+   },
+   {
+    "names": [
+     "LumenTabbedBox"
+    ],
+    "use": "Splitting one group of settings or details into a few named pages inside a box or sheet.",
+    "instead": "`.lumenSettingsTab` for the top-level tabs of a Settings window.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var selection = \"Display\"\n\nLumenTabbedBox(selection: $selection, tabs: [\"Display\", \"Editing\"], title: { $0 }) { tab in\n    if tab == \"Display\" {\n        Text(\"Choose how notes look.\")\n    } else {\n        Text(\"Choose how typing behaves.\")\n    }\n}"
+   },
+   {
+    "names": [
+     "LumenTabOverview"
+    ],
+    "use": "A grid of thumbnails of every open tab, so people can pick one by how it looks.",
+    "instead": "`LumenDocumentTabBar` for everyday switching.",
+    "part": "",
+    "shown": [
+     "Browse"
+    ],
+    "code": "@State private var selection = \"tab-1\"\n\nLumenTabOverview([\n    LumenOverviewTab(id: \"tab-1\", title: \"Harbor.jpg\", systemImage: \"photo\") {\n        Color.blue\n    },\n    LumenOverviewTab(id: \"tab-2\", title: \"Forest.jpg\", systemImage: \"photo\") {\n        Color.green\n    },\n], selection: selection) { selection = $0 }"
+   }
+  ]
+ },
+ {
+  "name": "Toolbars",
+  "intro": "First ask what draws the bar: `LumenTopBar` for your own, or native toolbar items. Then ask what each spot does: name the project, report or control work, go back, show panels or create something. Facts about the open document go in a status bar at the bottom.",
+  "see": [
+   "LumenWorkspaceWindow",
+   "LumenInspectorToggle",
+   "LumenPanelBar",
+   ".lumenToolbarIcon"
+  ],
+  "entries": [
+   {
+    "names": [
+     ".lumenTopBar"
+    ],
+    "use": "A window that needs its own top bar, with leading, center and trailing content.",
+    "instead": "`LumenWorkspaceWindow` or another window type when one fits; each makes its own bar.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window"
+    ],
+    "code": "// The window's scene needs .lumenWorkspaceScene(), or the same window and toolbar styles.\nLibraryContent()\n    .lumenTopBar {\n        LumenTopBar {\n            LumenToolbarIdentity(\"Travel Photos\", systemImage: \"photo.on.rectangle\")\n        } trailing: {\n            LumenNewItemButton(\"New Album\") { createAlbum() }\n        }\n    }"
+   },
+   {
+    "names": [
+     "LumenTopBar"
+    ],
+    "use": "The bar itself: what goes at the start, in the middle and at the end of the window's top.",
+    "instead": "",
+    "part": ".lumenTopBar",
+    "shown": [
+     "Split Workspace Window"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     ".lumenTopBarPlacement"
+    ],
+    "use": "Putting the bar under the window buttons instead of on the same row as them.",
+    "instead": "",
+    "part": ".lumenTopBar",
+    "shown": [],
+    "code": "LibraryContent()\n    .lumenTopBar {\n        LumenTopBar {\n            LumenToolbarIdentity(\"Order Desk\", systemImage: \"shippingbox.fill\")\n        } trailing: {\n            LumenNewItemButton(\"New Order\") { createOrder() }\n        }\n    }\n    .lumenTopBarPlacement(.underTitleBar)"
+   },
+   {
+    "names": [
+     "LumenToolbarIdentity"
+    ],
+    "use": "Telling people which project, library or file the window is showing, at the start of a bar.",
+    "instead": "`LumenToolbarBreadcrumb` when the place has several levels.",
+    "part": "",
+    "shown": [
+     "Workspace",
+     "Utility Window",
+     "Library Window",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenToolbarIdentity(\"Field Notes\", subtitle: \"~/Documents/Notes\",\n                     systemImage: \"book.closed.fill\", hue: .hueTeal)"
+   },
+   {
+    "names": [
+     "LumenStatusBar"
+    ],
+    "use": "Small facts and settings about the open document, such as line number or encoding.",
+    "instead": "`.lumenFloatingStatus` to float over the content; `LumenStatusStrip` above a code pane.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "@State private var encoding = \"UTF-8\"\n\nLumenStatusBar {\n    Text(\"Line 3, Column 9\")\n    Spacer()\n    LumenStatusMenu(\"Encoding\", selection: $encoding,\n                    options: [\"UTF-8\", \"UTF-16\"]) { $0 }\n}"
+   },
+   {
+    "names": [
+     "LumenTaskCluster"
+    ],
+    "use": "Buttons that start and stop long work, such as Run and Stop, kept together in a toolbar.",
+    "instead": "`LumenToolbarGroup` for related buttons that don't start or stop work.",
+    "part": "",
+    "shown": [
+     "Workspace",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var activity = LumenActivity.idle()\n\nLumenTaskCluster([\n    LumenTaskAction(\"Export\", systemImage: \"play.fill\", role: .start) {\n        activity = .working(\"Exporting photos\")\n    },\n    LumenTaskAction(\"Stop\", systemImage: \"stop.fill\", role: .stop) {\n        activity = .idle()\n    },\n], activity: activity)"
+   },
+   {
+    "names": [
+     "LumenToolbarStatus"
+    ],
+    "use": "Progress or a result in a top bar that should take no room while nothing is happening.",
+    "instead": "`LumenActivityStatus` for a status that stays visible, idle included.",
+    "part": "",
+    "shown": [
+     "Workspace",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var activity: LumenActivity? = .working(\"Importing photos\", progress: 0.4)\n\nLumenToolbarStatus(activity)"
+   },
+   {
+    "names": [
+     "LumenActivityStatus"
+    ],
+    "use": "Saying at all times what the app is doing, whether ready, working, done or failed.",
+    "instead": "`LumenToolbarStatus` in a top bar, where an idle app should show nothing.",
+    "part": "",
+    "shown": [
+     "Toolbar",
+     "Workspace"
+    ],
+    "code": "LumenActivityStatus(.working(\"Syncing library\", progress: 0.6))"
+   },
+   {
+    "names": [
+     "LumenPanelToggles"
+    ],
+    "use": "Buttons that show and hide the window's sidebar, bottom panel and inspector.",
+    "instead": "`LumenPanelToggle` for a single region placed on its own.",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "Split Workspace Window"
+    ],
+    "code": "@State private var showsSidebar = true\n@State private var showsInspector = false\n\nLumenPanelToggles(leading: $showsSidebar, trailing: $showsInspector)"
+   },
+   {
+    "names": [
+     "LumenPanelToggle"
+    ],
+    "use": "One button that shows and hides one region, placed where you want it.",
+    "instead": "`LumenPanelToggles` for several at once; `LumenInspectorToggle` for an inspector.",
+    "part": "",
+    "shown": [
+     "Workspace"
+    ],
+    "code": "@State private var showsSidebar = true\n\nLumenPanelToggle(edge: .leading, isOn: $showsSidebar)"
+   },
+   {
+    "names": [
+     "LumenNewItemButton"
+    ],
+    "use": "The plus button that creates a new tab, document or item from a top bar.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "Split Workspace Window"
+    ],
+    "code": "LumenNewItemButton(\"New Note\") { createNote() }"
+   },
+   {
+    "names": [
+     ".lumenLaunchMenu"
+    ],
+    "use": "Letting a button offer several kinds of thing to create, each with a large icon.",
+    "instead": "`LumenToolbarIconMenu` for a short native menu of commands.",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var isPresented = false\n\nLumenNewItemButton { isPresented = true }\n    .lumenLaunchMenu(isPresented: $isPresented, items: [\n        LumenLaunchItem(\"Note\", systemImage: \"note.text\", hue: .hueYellow) {\n            createNote()\n        },\n        LumenLaunchItem(\"Album\", systemImage: \"photo.stack\", hue: .hueBlue) {\n            createAlbum()\n        },\n    ])"
+   },
+   {
+    "names": [
+     "LumenLaunchMenu"
+    ],
+    "use": "The same list of things to create, for an app that shows it in its own popover or panel.",
+    "instead": "",
+    "part": ".lumenLaunchMenu",
+    "shown": [
+     "Workspace Window",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     "LumenWorkspaceToolbar"
+    ],
+    "use": "The start of a project window's bar, with the project's name and the controls that run it.",
+    "instead": "`LumenToolbarIdentity` alone when there is nothing to run.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenWorkspaceToolbar {\n    LumenToolbarIdentity(\"Weather Station\", subtitle: \"main\", systemImage: \"cloud.sun.fill\")\n} tasks: {\n    LumenTaskCluster([\n        LumenTaskAction(\"Run\", systemImage: \"play.fill\", role: .start) { runProject() },\n        LumenTaskAction(\"Stop\", systemImage: \"stop.fill\", role: .stop) {},\n    ], activity: .idle())\n}"
+   },
+   {
+    "names": [
+     "LumenNavigationButtons"
+    ],
+    "use": "Back and Forward buttons for an app where people move through places they have visited.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "@State private var page = 2\n\nLumenNavigationButtons(canGoBack: page > 1, canGoForward: page < 5,\n                       back: { page -= 1 }, forward: { page += 1 })"
+   },
+   {
+    "names": [
+     "LumenToolbarGroup"
+    ],
+    "use": "Setting related toolbar buttons close together so they read as one group.",
+    "instead": "`LumenNavigationButtons` for Back and Forward; `LumenTaskCluster` for start and stop.",
+    "part": "",
+    "shown": [],
+    "code": "LumenToolbarGroup {\n    Button(\"Open\", systemImage: \"folder\") { openFile() }\n        .help(\"Open\")\n    Button(\"Share\", systemImage: \"square.and.arrow.up\") { shareFile() }\n        .help(\"Share\")\n}\n.labelStyle(.iconOnly)\n.buttonStyle(.lumenToolbarIcon)"
+   },
+   {
+    "names": [
+     "LumenToolbarIconMenu"
+    ],
+    "use": "A toolbar button that opens a menu and looks like the other toolbar buttons.",
+    "instead": "`.lumenLaunchMenu` for large choices of what to create.",
+    "part": "",
+    "shown": [
+     "Library Window"
+    ],
+    "code": "@State private var sortsByDate = true\n\nLumenToolbarIconMenu(\"Sort\", systemImage: \"arrow.up.arrow.down\", items: [\n    .init(\"By Name\", isOn: !sortsByDate) { sortsByDate = false },\n    .init(\"By Date\", isOn: sortsByDate) { sortsByDate = true },\n])"
+   },
+   {
+    "names": [
+     "LumenToolbarIcon"
+    ],
+    "use": "Giving the toolbar button look to something that isn't a button or menu, like a drag handle.",
+    "instead": "`.lumenToolbarIcon` for an ordinary button; `LumenToolbarIconMenu` for a menu.",
+    "part": "",
+    "shown": [],
+    "code": "let file = URL(filePath: \"/tmp/Itinerary.md\")\n\nLumenToolbarIcon {\n    Image(systemName: \"doc\")\n}\n.draggable(file)\n.help(\"Drag the file\")\n.accessibilityLabel(\"File\")"
+   },
+   {
+    "names": [
+     "LumenToolbarDivider"
+    ],
+    "use": "A slanted line between two groups in a bar you lay out yourself.",
+    "instead": "`LumenWorkspaceToolbar` when the groups are project, run controls and setting.",
+    "part": "",
+    "shown": [
+     "Workspace",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "HStack {\n    LumenToolbarIdentity(\"Recipes\", systemImage: \"book.fill\")\n    LumenToolbarDivider()\n    LumenActivityStatus(.succeeded(\"All changes saved\"))\n}"
+   },
+   {
+    "names": [
+     "LumenToolbarBreadcrumb"
+    ],
+    "use": "Showing where the person is as a path of levels in the toolbar, with running work after it.",
+    "instead": "`LumenToolbarIdentity` for a single name with a subtitle.",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "Workspace"
+    ],
+    "code": "LumenToolbarBreadcrumb([\"Music\", \"Live Recordings\"], systemImage: \"music.note.list\",\n                       activity: .working(\"Scanning 16 of 92\", progress: 0.17))"
+   },
+   {
+    "names": [
+     ".lumenToolbarDimming"
+    ],
+    "use": "Your own view in a toolbar that should turn gray when its window is inactive.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "Label(\"3 online\", systemImage: \"person.2.fill\")\n    .foregroundStyle(.green)\n    .lumenToolbarDimming()"
+   },
+   {
+    "names": [
+     ".lumenToolbarPlatter"
+    ],
+    "use": "A native toolbar item that should sit bare on the bar, without the system's glass bubble.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "LibraryContent()\n    .toolbar {\n        ToolbarItem {\n            Button(\"Share\", systemImage: \"square.and.arrow.up\") { shareFile() }\n        }\n        .lumenToolbarPlatter(.glass)\n    }"
+   },
+   {
+    "names": [
+     ".lumenChromeStyle"
+    ],
+    "use": "Choosing for one window between system glass and Lumen's own painted bars.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "LibraryContent()\n    .lumenChromeStyle(.drawn)"
+   },
+   {
+    "names": [
+     "LumenAddressField"
+    ],
+    "use": "Typing a hexadecimal memory address to jump to, in a debugger or binary viewer.",
+    "instead": "`LumenNumberField` for an ordinary number.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var digits = \"\"\n\nLumenAddressField(text: $digits, hint: \"Enter a hex address.\") { address in\n    jump(to: address)\n}"
+   },
+   {
+    "names": [
+     ".lumenBarItem"
+    ],
+    "use": "Having Lumen's layout checks watch a label in a bar you built, to catch it being cut off.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "HStack {\n    Text(\"Now Playing\")\n        .font(.system(size: 13))\n        .lumenBarItem(\"Now Playing\", bar: \"player\", role: .label)\n    Spacer()\n}"
+   }
+  ]
+ },
+ {
+  "name": "Sidebars",
+  "intro": "Start with what the sidebar holds: fixed places to go to are a source list, your own content goes in titled sections (a count section when the number matters), and several panes need a switcher. To narrow rows, use the filter field for typed text and the chips for a few fixed choices.",
+  "see": [
+   "LumenStackedSidebar",
+   ".lumenSidebarColumn",
+   "LumenListRow",
+   "LumenSectionHeader"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenSourceList"
+    ],
+    "use": "A sidebar of places to go to, one of them selected, that also works with the arrow keys.",
+    "instead": "`LumenSidebarSection` for your own rows; `LumenTable` for records with several columns.",
+    "part": "",
+    "shown": [
+     "Utility Window",
+     "Library Window",
+     "Split Workspace Window"
+    ],
+    "code": "@State private var selection: String? = \"all\"\n\nLumenSourceList(sections: [\n    LumenSourceListSection(\"Library\", items: [\n        LumenSourceListItem(id: \"all\", title: \"All Notes\", systemImage: \"note.text\", count: 24),\n        LumenSourceListItem(id: \"pinned\", title: \"Pinned\", systemImage: \"pin\", count: 3),\n        LumenSourceListItem(id: \"trash\", title: \"Trash\", systemImage: \"trash\")\n    ])\n], selection: $selection)"
+   },
+   {
+    "names": [
+     ".lumenSidebarBackground"
+    ],
+    "use": "A sidebar or list that should have the theme's solid color instead of the system's gray glass.",
+    "instead": "`.lumenSidebarColumn` when the sidebar is a split view column that also needs its widths.",
+    "part": "",
+    "shown": [
+     "Search & Navigation",
+     "Components",
+     "Workspace Window",
+     "Editor",
+     "Workspace",
+     "Data & Git"
+    ],
+    "code": "List {\n    Text(\"Inbox\")\n    Text(\"Archive\")\n}\n.lumenSidebarBackground()"
+   },
+   {
+    "names": [
+     ".lumenSidebarToggle"
+    ],
+    "use": "The show and hide sidebar button of a `NavigationSplitView`, drawn like other Lumen buttons.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "@State private var visibility = NavigationSplitViewVisibility.all\n\nNavigationSplitView(columnVisibility: $visibility) {\n    LibrarySidebar()\n        .lumenSidebarToggle(columnVisibility: $visibility)\n} detail: {\n    LibraryContent()\n}"
+   },
+   {
+    "names": [
+     "LumenSidebarSection"
+    ],
+    "use": "A titled block of your own sidebar rows or other content, with optional buttons by the title.",
+    "instead": "`LumenSidebarCountSection` to show how many there are; `LumenSectionHeader` for a title only.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "LumenSidebarSection(\"Playlists\", actions: [\n    LumenSidebarAction(\"New Playlist\", systemImage: \"plus\") { addPlaylist() }\n]) {\n    LumenListRow(\"Morning\", systemImage: \"music.note.list\")\n    LumenListRow(\"Focus\", systemImage: \"music.note.list\")\n}"
+   },
+   {
+    "names": [
+     "LumenSidebarActions"
+    ],
+    "use": "The small buttons beside a section title; you get them by passing `actions:` to the section.",
+    "instead": "",
+    "part": "LumenSidebarSection",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     "LumenSidebarCountSection"
+    ],
+    "use": "A sidebar group whose size matters, with one line saying what will appear while it is empty.",
+    "instead": "`LumenSidebarSection` when a count means nothing or the title needs buttons.",
+    "part": "",
+    "shown": [
+     "Components",
+     "Binary Inspector Window"
+    ],
+    "code": "let bookmarks = [\"Chapter 1\", \"Appendix\"]\n\nLumenSidebarCountSection(\"Bookmarks\", systemImage: \"bookmark.fill\", hue: .hueYellow,\n                         count: bookmarks.count,\n                         emptyMessage: \"Pages you bookmark appear here.\") {\n    ForEach(bookmarks, id: \\.self) { LumenListRow($0, systemImage: \"bookmark\") }\n}"
+   },
+   {
+    "names": [
+     "LumenSidebarHeader"
+    ],
+    "use": "Naming, at the top of a sidebar, the project or library that everything below belongs to.",
+    "instead": "`LumenToolbarIdentity` for a name in the toolbar; `LumenInspectorHeader` for a selection.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenSidebarHeader(\"Holiday Photos\", subtitle: \"248 items\",\n                   systemImage: \"photo.stack.fill\", hue: .huePink)"
+   },
+   {
+    "names": [
+     "LumenFilterField"
+    ],
+    "use": "Narrowing the rows already on screen by what the person types.",
+    "instead": "`LumenFilterChips` for a few fixed choices; `LumenSearchResults` for search hits.",
+    "part": "",
+    "shown": [
+     "Library Window",
+     "Workspace Window"
+    ],
+    "code": "@State private var query = \"\"\nlet files = [\"Budget.csv\", \"Itinerary.md\", \"Packing list.txt\"]\n\nVStack(alignment: .leading) {\n    LumenFilterField(text: $query, prompt: \"Filter files\")\n    ForEach(files.filter { query.isEmpty || $0.localizedStandardContains(query) },\n            id: \\.self) {\n        LumenListRow($0, systemImage: \"doc\")\n    }\n}"
+   },
+   {
+    "names": [
+     "LumenFilterChips"
+    ],
+    "use": "Narrowing a list by one of a few fixed choices that stay in view, such as All or Favorites.",
+    "instead": "`LumenFilterField` for typed text; `LumenSegmentedControl` to choose a setting or a view.",
+    "part": "",
+    "shown": [
+     "Search & Navigation",
+     "Library Window"
+    ],
+    "code": "@State private var filter = \"All\"\n\nLumenFilterChips(selection: $filter, options: [\"All\", \"Favorites\", \"Recent\"],\n                 title: { $0 })"
+   },
+   {
+    "names": [
+     "LumenSidebarSwitcher"
+    ],
+    "use": "A row of icons that changes which pane the sidebar shows, such as files, search or outline.",
+    "instead": "`LumenStackedSidebar` to see several at once; `LumenSourceList` to choose what the main area shows.",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "States & Rows",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var pane = \"files\"\n@AppStorage(\"sidebar.panes\") private var arrangement = \"\"\n\nLumenSidebarSwitcher(selection: $pane, items: [\n    LumenSidebarItem(id: \"files\", title: \"Files\", systemImage: \"folder\"),\n    LumenSidebarItem(id: \"search\", title: \"Search\", systemImage: \"magnifyingglass\"),\n    LumenSidebarItem(id: \"outline\", title: \"Outline\", systemImage: \"list.bullet.indent\")\n], arrangement: $arrangement)"
+   },
+   {
+    "names": [
+     "LumenSidebarPaneGrid"
+    ],
+    "use": "Letting people choose, from all your sidebar panes, which ones the switcher offers.",
+    "instead": "`LumenSidebarSwitcher` to move between the panes already chosen.",
+    "part": "",
+    "shown": [
+     "Workspace"
+    ],
+    "code": "@AppStorage(\"sidebar.panes\") private var arrangement = \"\"\n\nLumenSidebarPaneGrid([\n    LumenSidebarItem(id: \"files\", title: \"Files\", systemImage: \"folder\"),\n    LumenSidebarItem(id: \"search\", title: \"Search\", systemImage: \"magnifyingglass\"),\n    LumenSidebarItem(id: \"tags\", title: \"Tags\", systemImage: \"tag\")\n], arrangement: $arrangement)"
+   },
+   {
+    "names": [
+     ".lumenSidebarRowInset"
+    ],
+    "use": "A sidebar row whose highlight stays in from the edges while clicks count across the column.",
+    "instead": "",
+    "part": "LumenListRow",
+    "shown": [
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var isSelected = false\n\nLumenListRow(\"Drafts\", systemImage: \"folder\", isSelected: isSelected, context: .sidebar)\n    .lumenSidebarRowInset(12)\n    .onTapGesture { isSelected = true }"
+   }
+  ]
+ },
+ {
+  "name": "Inspectors",
+  "intro": "`.lumenInspector` adds the column: put a header or summary card first, then collapsible sections. In a section, a property row shows a value, a metadata row a very long one, and an inspector row holds a control. Use the inspector pane only when the column is part of your own `HSplitView`.",
+  "see": [
+   "LumenUtilityWindow",
+   "LumenDocumentWindow",
+   ".lumenPanelCommands",
+   "LumenStatusRow"
+  ],
+  "entries": [
+   {
+    "names": [
+     ".lumenInspector"
+    ],
+    "use": "A column on the trailing side of a view, for details of the selection, that can be hidden.",
+    "instead": "`LumenInspectorPane` in an `HSplitView`; `LumenUtilityWindow`, which has its own column.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var showsInspector = true\n\nLibraryContent()\n    .lumenInspector(isPresented: $showsInspector) {\n        LumenInspectorHeader(\"Harbor.jpg\", subtitle: \"JPEG image\", systemImage: \"photo\")\n        LumenInspectorSection(\"Information\") {\n            LumenPropertyRow(label: \"Size\", value: \"2.4 MB\", monospaced: false)\n        }\n    }\n    .toolbar { LumenInspectorToggle(isPresented: $showsInspector) }"
+   },
+   {
+    "names": [
+     "LumenInspectorHeader"
+    ],
+    "use": "Saying at the top of an inspector which item it is describing, by name and kind.",
+    "instead": "`LumenInspectorSummary` when there is an identifier to copy, a link or counts to show.",
+    "part": "",
+    "shown": [
+     "Utility Window",
+     "Document Window",
+     "Split Workspace Window"
+    ],
+    "code": "LumenInspectorHeader(\"Meeting notes\", subtitle: \"Text document\",\n                     systemImage: \"doc.text\", hue: .hueBlue)"
+   },
+   {
+    "names": [
+     "LumenInspectorSection"
+    ],
+    "use": "A group of related details or controls in an inspector that the person can collapse.",
+    "instead": "`LumenSettingsCard` for app settings; `LumenSidebarSection` in a sidebar.",
+    "part": "",
+    "shown": [
+     "Utility Window",
+     "Document Window",
+     "Library Window",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@SceneStorage(\"inspector.camera\") private var isExpanded = true\n\nLumenInspectorSection(\"Camera\", systemImage: \"camera.fill\", hue: .hueOrange,\n                      isExpanded: $isExpanded) {\n    LumenPropertyRow(label: \"Aperture\", value: \"f/2.8\", monospaced: false)\n    LumenPropertyRow(label: \"Exposure\", value: \"1/250 s\", monospaced: false)\n}"
+   },
+   {
+    "names": [
+     "LumenPropertyRow"
+    ],
+    "use": "One labeled value to read in an inspector or popover, with a Copy button on hover.",
+    "instead": "`LumenMetadataRow` for hashes and long paths; `LumenInspectorRow` to change a value.",
+    "part": "",
+    "shown": [
+     "Popovers",
+     "Components",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenPropertyRow(label: \"Order\", value: \"A-10482\")\nLumenPropertyRow(label: \"Status\", value: \"Shipped\", monospaced: false)"
+   },
+   {
+    "names": [
+     "LumenInspectorRow"
+    ],
+    "use": "A labeled control, such as a picker or a switch, that changes the selected item.",
+    "instead": "`LumenPropertyRow` to only show a value; `LumenSettingsRow` in Settings.",
+    "part": "",
+    "shown": [
+     "Utility Window",
+     "Document Window",
+     "Library Window"
+    ],
+    "code": "@State private var rating = 3\n\nLumenInspectorRow(\"Rating\") {\n    Picker(\"Rating\", selection: $rating) {\n        ForEach(1...5, id: \\.self) { Text(\"\\($0)\") }\n    }\n}"
+   },
+   {
+    "names": [
+     "LumenMetadataRow"
+    ],
+    "use": "A long value that must be shown whole and copied exactly, such as a checksum or file path.",
+    "instead": "`LumenPropertyRow` for short values and words.",
+    "part": "",
+    "shown": [
+     "Components"
+    ],
+    "code": "LumenMetadataRow(label: \"Path\",\n                 value: \"/Volumes/Archive/Photos/2025/Harbor/IMG_0042-edited-final.jpg\")"
+   },
+   {
+    "names": [
+     ".lumenInspectorEmptyState"
+    ],
+    "use": "One centered message in place of the whole inspector while nothing is selected.",
+    "instead": "`LumenEmptyState` for an empty main area or list.",
+    "part": "",
+    "shown": [
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var selection: String?\n\nLumenInspector {\n    LumenInspectorHeader(selection ?? \"\", systemImage: \"photo\")\n}\n.lumenInspectorEmptyState(selection == nil, message: \"Select a photo to see its details.\")"
+   },
+   {
+    "names": [
+     "LumenInspectorSummary"
+    ],
+    "use": "The top of an inspector when the selection has an identifier to copy, a link or counts.",
+    "instead": "`LumenInspectorHeader` when a name and kind are enough.",
+    "part": "",
+    "shown": [
+     "Editor",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenInspectorSummary(kind: \"Order\", title: \"A-10482\", link: \"Spring sale\",\n                      detail: \"Placed yesterday\",\n                      stats: [LumenStat(\"items\", count: 3), LumenStat(\"parcels\", count: 1)],\n                      onOpenLink: { openFile() })"
+   },
+   {
+    "names": [
+     "LumenStatsCard"
+    ],
+    "use": "A few related counts side by side, such as how many photos, videos and albums there are.",
+    "instead": "`LumenStatCell` for one count in your own layout; `LumenBarChart` to compare many.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenStatsCard([\n    LumenStat(\"Photos\", count: 248),\n    LumenStat(\"Videos\", count: 12),\n    LumenStat(\"Albums\", count: 5)\n])"
+   },
+   {
+    "names": [
+     "LumenStatCell"
+    ],
+    "use": "One large number with a small label under it, placed in your own layout.",
+    "instead": "`LumenStatsCard` for several counts together on a card.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenStatCell(LumenStat(\"Songs\", count: 1_204))"
+   },
+   {
+    "names": [
+     "LumenReferenceRow"
+    ],
+    "use": "A clickable place that refers to the current item, such as a line in a file that links to it.",
+    "instead": "`LumenListRow` for an ordinary item with an icon and a name.",
+    "part": "",
+    "shown": [
+     "Debugger",
+     "Editor",
+     "Data & Git",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenReferenceRow(\"Itinerary.md:12\", kind: \"link\") { openFile() }\nLumenReferenceRow(\"Packing list.md:3\", kind: \"mention\") { openFile() }"
+   },
+   {
+    "names": [
+     "LumenInspectorToggle"
+    ],
+    "use": "Showing and hiding an inspector from the toolbar, with the Option-Command-I shortcut.",
+    "instead": "`LumenPanelToggle` or `LumenPanelToggles` for other side and bottom panels.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var showsInspector = true\n\nLumenInspectorToggle(isPresented: $showsInspector)"
+   },
+   {
+    "names": [
+     "LumenInspectorPane"
+    ],
+    "use": "An inspector that is one column of your own `HSplitView`, shown by including it or not.",
+    "instead": "`.lumenInspector` for the usual system inspector column.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window"
+    ],
+    "code": "@State private var showsInspector = true\n\nHSplitView {\n    LibraryContent()\n    if showsInspector {\n        LumenInspectorPane {\n            LumenInspectorHeader(\"Harbor.jpg\", systemImage: \"photo\")\n        }\n    }\n}"
+   },
+   {
+    "names": [
+     "LumenInspector"
+    ],
+    "use": "Making the inspector column yourself, for example with SwiftUI's own `.inspector` modifier.",
+    "instead": "`.lumenInspector`, which already includes it, so don't put one inside the other.",
+    "part": "",
+    "shown": [
+     "Utility Window",
+     "Document Window"
+    ],
+    "code": "@State private var showsInspector = true\n\nLibraryContent()\n    .inspector(isPresented: $showsInspector) {\n        LumenInspector {\n            LumenInspectorHeader(\"Harbor.jpg\", systemImage: \"photo\")\n        }\n    }"
+   }
+  ]
+ },
+ {
+  "name": "Lists and Tables",
+  "intro": "Records with columns go in a table, items people open go in a collection (grid or sortable list), and other lists are built from list rows. For special jobs there are a checklist tree, a process list and a master-detail pane. Above content, choose a page, detail or section header.",
+  "see": [
+   "LumenSourceList",
+   "LumenSettingsCard",
+   "LumenListEditor",
+   "LumenVariableTree"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenListRow"
+    ],
+    "use": "A line with an icon, a name and optionally a detail or count, in a list you lay out yourself.",
+    "instead": "`LumenSourceList` for a selectable sidebar; `LumenTable` when rows have columns.",
+    "part": "",
+    "shown": [
+     "States & Rows",
+     "Conformance",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var selection = \"Harbor.jpg\"\nlet files = [\"Harbor.jpg\", \"Garden.jpg\"]\n\nForEach(files, id: \\.self) { file in\n    LumenListRow(file, detail: \"JPEG image\", systemImage: \"photo\",\n                 isSelected: selection == file)\n        .onTapGesture { selection = file }\n}"
+   },
+   {
+    "names": [
+     "LumenTable"
+    ],
+    "use": "Records compared column by column, with one or several selected, such as tracks or files.",
+    "instead": "`LumenListRow` for one value per line; `LumenCollection` for items people open.",
+    "part": "",
+    "shown": [
+     "Utility Window",
+     "Forms & Controls"
+    ],
+    "code": "struct Track: Identifiable {\n    let id: Int\n    let title: String\n    let length: String\n}\n\n@State private var selection: Set<Track.ID> = []\n@State private var playing: Set<Track.ID> = []\nlet tracks = [Track(id: 1, title: \"Morning\", length: \"3:12\"),\n              Track(id: 2, title: \"Harbor\", length: \"4:05\")]\n\nLumenTable(tracks, selection: $selection, columns: [\n    .text(\"Title\") { $0.title },\n    .text(\"Length\", width: 80, alignment: .trailing) { $0.length }\n])\n.onOpen { playing = $0 }\n.rowMenu { tracks in\n    Button(\"Play\") { playing = tracks }\n}"
+   },
+   {
+    "names": [
+     "LumenOutline"
+    ],
+    "use": "Groups inside groups, such as folders, chapters or steps, in columns or as rows alone.",
+    "instead": "`LumenSourceList` for a sidebar with one level; `LumenTable` for records without groups.",
+    "part": "",
+    "shown": [
+     "Outline"
+    ],
+    "code": "struct Chapter: Identifiable {\n    let id: String\n    var parts: [Chapter]?\n}\n\n@State private var expanded: Set<String> = [\"Garden\"]\n@State private var selection: Set<String> = []\nlet book = [Chapter(id: \"Garden\", parts: [Chapter(id: \"Soil\"), Chapter(id: \"Seeds\")]),\n            Chapter(id: \"Index\")]\n\nLumenOutline(book, children: \\.parts, expanded: $expanded, selection: $selection) {\n    LumenListRow($0.id, systemImage: \"doc.text\")\n}\n.rowMenu { chapters in\n    Button(\"Print\") { print(chapters) }\n}"
+   },
+   {
+    "names": [
+     "LumenTableText"
+    ],
+    "use": "Text in a cell you build yourself, cut short and given a help tag like the text columns.",
+    "instead": "`LumenTableColumn.text` for a column that holds only text.",
+    "part": "LumenTable",
+    "shown": [
+     "Utility Window",
+     "Forms & Controls"
+    ],
+    "code": "struct File: Identifiable {\n    let id: Int\n    let name: String\n}\n\n@State private var selection: File.ID?\n\nLumenTable([File(id: 1, name: \"Itinerary.md\")], selection: $selection, columns: [\n    LumenTableColumn(\"Name\") { file in\n        HStack {\n            Image(systemName: \"doc\")\n            LumenTableText(file.name, truncationMode: .middle)\n        }\n    }\n])"
+   },
+   {
+    "names": [
+     "LumenSectionHeader"
+    ],
+    "use": "A small title over a group of content, with room for a button or badge at its end.",
+    "instead": "`LumenSidebarSection` in a sidebar; `LumenInspectorSection` in an inspector.",
+    "part": "",
+    "shown": [
+     "Components",
+     "Forms & Controls",
+     "Data & Git",
+     "Browse",
+     "States & Rows"
+    ],
+    "code": "LumenSectionHeader(title: \"Recent Orders\") {\n    Button(\"Show All\") { openFile() }\n}"
+   },
+   {
+    "names": [
+     "LumenPageHeader"
+    ],
+    "use": "Titling a page or main pane, with a line of explanation and the page's own buttons.",
+    "instead": "`LumenDetailHeader` for one item's page; `LumenPanelBar` for the top of a panel.",
+    "part": "",
+    "shown": [],
+    "code": "LumenPageHeader(\"Orders\", subtitle: \"Everything placed this month.\",\n                systemImage: \"shippingbox\") {\n    Button(\"Export…\") { openFile() }\n}"
+   },
+   {
+    "names": [
+     "LumenCollection"
+    ],
+    "use": "Items people browse and double-click to open, as a grid of icons or a sortable list.",
+    "instead": "`LumenTable` for columns you define; `LumenCarousel` for one row of featured cards.",
+    "part": "",
+    "shown": [
+     "Browse",
+     "Library Window"
+    ],
+    "code": "@State private var selection: String?\n@State private var sort = LumenCollectionSort.title\nlet albums = [\n    LumenCollectionItem(id: \"a1\", title: \"Holiday\", detail: \"48 photos\", systemImage: \"photo\"),\n    LumenCollectionItem(id: \"a2\", title: \"Garden\", detail: \"12 photos\", systemImage: \"photo\")\n]\n\nLumenCollection(albums, mode: .grid, selection: $selection, sort: $sort) { _ in\n    openFile()\n}"
+   },
+   {
+    "names": [
+     "LumenCollectionControls"
+    ],
+    "use": "Buttons and a slider that let people switch between grid and list and resize the icons.",
+    "instead": "",
+    "part": "LumenCollection",
+    "shown": [
+     "Browse"
+    ],
+    "code": "@State private var mode = LumenCollectionMode.grid\n@State private var size = 120.0\n@State private var selection: String?\n@State private var sort = LumenCollectionSort.title\n\nVStack {\n    LumenCollectionControls(mode: $mode, size: $size)\n    LumenCollection([LumenCollectionItem(id: \"a1\", title: \"Holiday\")], mode: mode,\n                    size: size, selection: $selection, sort: $sort) { _ in openFile() }\n}"
+   },
+   {
+    "names": [
+     "LumenStatusRow"
+    ],
+    "use": "A line such as \"Location: ~/Music\" that states a fact, with an optional button to act on it.",
+    "instead": "`LumenPropertyRow` in an inspector; `LumenSettingsStatusRow` in Settings.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "LumenStatusRow(\"Library\", value: \"~/Music/Library\", monospaced: true,\n               action: LumenBarAction(\"Show in Finder\") { openFile() })"
+   },
+   {
+    "names": [
+     "LumenMasterDetail"
+    ],
+    "use": "A settings pane where picking an entry in a short grouped list shows its options beside it.",
+    "instead": "`LumenSourceList` in a split view for a window's own sidebar.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var selection: String? = \"import\"\n\nLumenMasterDetail([\n    LumenMasterSection(\"Events\", items: [\n        LumenMasterItem(id: \"import\", title: \"After import\", isConfigured: true),\n        LumenMasterItem(id: \"export\", title: \"After export\")\n    ])\n], selection: $selection) { item in\n    Text(\"Options for \\(item.title)\")\n}\n.frame(height: 240)"
+   },
+   {
+    "names": [
+     "LumenChecklistTree"
+    ],
+    "use": "Choosing which files in nested folders to include, where ticking a folder ticks all inside.",
+    "instead": "`LumenCheckboxGrid` for a flat set of options.",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var checked: Set<String> = [\"trip/plan\"]\n@State private var selection: String?\n\nLumenChecklistTree([\n    LumenChecklistNode(id: \"trip\", title: \"Trip\", systemImage: \"folder\"),\n    LumenChecklistNode(id: \"trip/plan\", title: \"Itinerary.md\", depth: 1),\n    LumenChecklistNode(id: \"trip/bags\", title: \"Packing list.md\", depth: 1)\n], checked: $checked, selection: $selection)"
+   },
+   {
+    "names": [
+     "LumenOutlineControls"
+    ],
+    "use": "Buttons above your own outline to switch tree or flat list, set the open depth and sort.",
+    "instead": "`LumenCollectionControls` to switch a collection between grid and list.",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var mode = LumenOutlineMode.tree\n@State private var depth = 2\n@State private var sortsAlphabetically = false\n\nLumenOutlineControls(mode: $mode, depth: $depth,\n                     sortsAlphabetically: $sortsAlphabetically)"
+   },
+   {
+    "names": [
+     "LumenDetailHeader"
+    ],
+    "use": "Introducing one item on its own page, such as an add-on, with its facts and a main action.",
+    "instead": "`LumenPageHeader` for a plain page title; `LumenInspectorHeader` in an inspector.",
+    "part": "",
+    "shown": [
+     "Browse",
+     "Library Window"
+    ],
+    "code": "LumenDetailHeader(\"Sepia Filters\", summary: \"Warm tones for your photos.\",\n                  systemImage: \"camera.filters\", categories: [\"Photo\"],\n                  meta: [\"Version 2.1\"],\n                  primary: LumenBarAction(\"Install\") { openFile() })"
+   },
+   {
+    "names": [
+     "LumenCarousel"
+    ],
+    "use": "Showing a few featured cards in one row that scrolls sideways, as a store front does.",
+    "instead": "`LumenCollection` when people need to see, sort or select all the items.",
+    "part": "",
+    "shown": [
+     "Browse"
+    ],
+    "code": "let themes = [\"Dawn\", \"Dusk\", \"Forest\"]\n\nLumenCarousel(\"New Themes\", ids: themes) { name in\n    LumenItemCard(name, summary: \"A color theme.\", systemImage: \"paintpalette\",\n                  state: .installed)\n        .frame(width: 260)\n}"
+   },
+   {
+    "names": [
+     "LumenItemCard"
+    ],
+    "use": "Offering things people can install, such as themes or add-ons, as cards to browse.",
+    "instead": "`LumenManagedToolRow` for a helper tool in settings; `LumenCollection` for own files.",
+    "part": "",
+    "shown": [
+     "Browse"
+    ],
+    "code": "@State private var state = LumenItemState.available\n\nLumenItemCard(\"Sepia Filters\", summary: \"Warm tones for your photos.\",\n              systemImage: \"camera.filters\", state: state,\n              onInstall: { state = .installed })"
+   },
+   {
+    "names": [
+     "LumenProcessList"
+    ],
+    "use": "Picking a running process, for example one for a debugging tool to attach to.",
+    "instead": "`LumenTable` for other records with several facts each.",
+    "part": "",
+    "shown": [
+     "Sheets & Settings"
+    ],
+    "code": "@State private var selection: Int32?\n\nLumenProcessList([\n    LumenProcess(pid: 412, name: \"PhotoImporter\", path: \"/usr/local/bin/importer\"),\n    LumenProcess(pid: 97, name: \"indexer\", user: \"root\", isPrivileged: true)\n], selection: $selection) { _ in openFile() }"
+   },
+   {
+    "names": [
+     ".lumenRowBackground"
+    ],
+    "use": "A row with your own layout that should look selected, hovered or focused as list rows do.",
+    "instead": "`LumenListRow` when an icon, name, detail and trailing item are enough.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var isSelected = true\n@State private var isHovered = false\n@Environment(\\.appearsActive) private var appearsActive\n\nHStack {\n    Text(\"Harbor\")\n    Spacer()\n    Text(\"4:05\")\n}\n.padding(6)\n.lumenRowBackground(.resolve(isSelected: isSelected, isHovered: isHovered,\n                             isActiveWindow: appearsActive))\n.onHover { isHovered = $0 }\n.onTapGesture { isSelected.toggle() }"
+   }
+  ]
+ },
+ {
+  "name": "Notices",
+  "intro": "Choose by how long the message matters. A banner stays with the content it is about, a notice waits in a corner until the person deals with it, and a toast says that something is done and goes.",
+  "see": [
+   "LumenErrorState",
+   "LumenEmptyState",
+   ".lumenFloatingStatus"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenBanner"
+    ],
+    "use": "A message about the page or pane under it that stays until its cause is gone or it is closed.",
+    "instead": "`.lumenToasts` for something that is over; `LumenErrorState` when there is nothing else to show.",
+    "part": "",
+    "shown": [
+     "Overview",
+     "States & Rows"
+    ],
+    "code": "@State private var isShown = true\n\nif isShown {\n    LumenBanner(\"Only 2 GB are left on this disk.\", title: \"Almost full\", tone: .warning,\n                actionTitle: \"Free Up Space…\", action: { showStorage() },\n                onDismiss: { isShown = false })\n}"
+   },
+   {
+    "names": [
+     ".lumenNotices"
+    ],
+    "use": "Messages that wait in the top trailing corner of a window until the person acts on them.",
+    "instead": "`.lumenToasts` when there is nothing to decide.",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var notices = [\n    LumenNotice(source: \"Updates\", title: \"Version 2.1 is ready\",\n                message: \"It installs when you quit.\",\n                primary: LumenBarAction(\"Install Now\") { installUpdate() },\n                secondary: LumenBarAction(\"Later\") {})\n]\n\nLibraryContent()\n    .lumenNotices($notices)"
+   },
+   {
+    "names": [
+     "LumenNoticeCard"
+    ],
+    "use": "One such message, for an app that places the card itself.",
+    "instead": "",
+    "part": ".lumenNotices",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     ".lumenToasts"
+    ],
+    "use": "Saying briefly that something is done, with an optional Undo, without stopping the person.",
+    "instead": "`LumenBanner` for something that is still true; `.lumenNotices` for something to decide.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "@State private var toasts = LumenToastCenter()\n\nButton(\"Delete Draft\") {\n    toasts.post(LumenToast(title: \"Draft deleted\", tone: .success,\n                           action: .init(\"Undo\") { restoreDraft() }))\n}\n.frame(maxWidth: .infinity, maxHeight: .infinity)\n.lumenToasts(toasts)"
+   },
+   {
+    "names": [
+     ".lumenToastWidth"
+    ],
+    "use": "Toasts that need to be wider or narrower in one window, set after `.lumenToasts`.",
+    "instead": "",
+    "part": ".lumenToasts",
+    "shown": [],
+    "code": ""
+   }
+  ]
+ },
+ {
+  "name": "Status and Progress",
+  "intro": "Is there nothing to show, work going on, or a state to report? A whole pane takes an empty, loading or error state; part of one takes a progress bar, a ring or a status label, strip or menu.",
+  "see": [
+   "LumenBanner",
+   ".lumenToasts",
+   "LumenWelcomePanel",
+   "LumenActivityStatus",
+   "LumenStatusBar"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenEmptyState"
+    ],
+    "use": "A pane, list or sidebar section that has nothing in it and should say why or what to do next.",
+    "instead": "`LumenEmptyHero` when nothing is open at all; `LumenErrorState` when something failed.",
+    "part": "",
+    "shown": [
+     "Components",
+     "Data & Git",
+     "Workspace Window",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "VStack {\n    LumenEmptyState.inline(\"No recent files\")\n    LumenEmptyState(systemImage: \"photo\", title: \"No photos\",\n                    message: \"Photos you import appear here.\",\n                    link: LumenAction(\"Import Photos…\") { importPhotos() })\n}"
+   },
+   {
+    "names": [
+     "LumenLoadingState"
+    ],
+    "use": "A pane that has nothing to show until some work finishes.",
+    "instead": "`LumenProgressBar` or `LumenProgressRing` when the pane keeps its content during the work.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "LumenLoadingState(\"Importing photos\", message: \"120 of 300\", progress: 0.4,\n                  onCancel: { cancelImport() })"
+   },
+   {
+    "names": [
+     "LumenErrorState"
+    ],
+    "use": "A pane that could not load or finish its work, so there is nothing else to show in it.",
+    "instead": "`LumenBanner` when the content is still there.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "LumenErrorState(\"Couldn’t open the file\", message: \"It was moved or deleted.\",\n                recovery: \"Choose the file again.\", onRetry: { openFile() })"
+   },
+   {
+    "names": [
+     "LumenProgressBar"
+    ],
+    "use": "Work going on inside a row, card or pane, shown as a line, whether or not you know how far.",
+    "instead": "`LumenProgressRing` for a small round mark; `LumenLoadingState` for a whole pane.",
+    "part": "",
+    "shown": [
+     "Components",
+     "Motion",
+     "Utility Window"
+    ],
+    "code": "@State private var done: Double? = 0.6\n\nVStack(alignment: .leading) {\n    Text(\"Exporting album\")\n    LumenProgressBar(done)\n}\n.frame(width: 220)"
+   },
+   {
+    "names": [
+     "LumenProgressRing"
+    ],
+    "use": "Work going on where there is only room for a small mark, such as beside a title in a row.",
+    "instead": "`LumenProgressBar` when there is width for a line.",
+    "part": "",
+    "shown": [
+     "Components"
+    ],
+    "code": "HStack {\n    LumenProgressRing(progress: nil)\n        .frame(width: 16, height: 16)\n    Text(\"Syncing notes\")\n}"
+   },
+   {
+    "names": [
+     "LumenJobList"
+    ],
+    "use": "Work your app has queued, is doing or has done, a row a job, with cancel, retry and remove.",
+    "instead": "`LumenProgressBar` for one piece of work; `LumenLoadingState` for a pane with nothing else.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "@State private var jobs = [\n    LumenJob(id: \"export\", \"Export album\", state: .running(progress: 0.4)),\n    LumenJob(id: \"upload\", \"Upload photos\", state: .failed(\"The server didn’t answer.\")),\n]\n\nLumenJobList(jobs, onCancel: { cancelJob($0) }, onRetry: { retryJob($0) })"
+   },
+   {
+    "names": [
+     "LumenStatusLabel"
+    ],
+    "use": "The current state of something that can change, such as Ready, Running or Failed.",
+    "instead": "`LumenBadge` for a fact such as Draft; `LumenStatusStrip` for a whole row over a pane.",
+    "part": "",
+    "shown": [],
+    "code": "HStack {\n    Text(\"Nightly backup\")\n    Spacer()\n    LumenStatusLabel(\"Ready\", tone: .statusSuccess)\n}"
+   },
+   {
+    "names": [
+     "LumenEmptyHero"
+    ],
+    "use": "A window with nothing open that should say what is missing, with one main button.",
+    "instead": "`LumenWelcomePanel` to greet with your app's name; `LumenEmptyState` for an empty list.",
+    "part": "",
+    "shown": [
+     "States & Rows",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenEmptyHero(\"No album open\", message: \"Open an album to start editing.\",\n               systemImage: \"photo.on.rectangle\",\n               primary: LumenBarAction(\"Open Album…\") { openFile() },\n               secondary: [LumenBarAction(\"New Album\") {}],\n               recents: [LumenRecentItem(title: \"Summer\", detail: \"~/Pictures/Summer\")],\n               onOpenRecent: { _ in openFile() })"
+   },
+   {
+    "names": [
+     "LumenStatusStrip"
+    ],
+    "use": "A row over a code or text pane with its source control, state, warnings and icon buttons.",
+    "instead": "`LumenStatusLabel` for the state alone; `LumenStatusBar` for the bar under an editor.",
+    "part": "",
+    "shown": [
+     "Editor",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenStatusStrip(\n    status: LumenStripStatus(\"Saved\", tone: .statusSuccess),\n    chips: [LumenStripChip(\"Truncated\", help: \"Only the first 1,000 lines are shown.\")],\n    actions: [LumenBarAction(\"Copy\", systemImage: \"doc.on.doc\") { copyText() }]\n) {\n    Text(\"orders.csv\")\n}"
+   },
+   {
+    "names": [
+     "LumenStatusMenu"
+    ],
+    "use": "A setting shown in a status bar that the person changes by clicking it, such as the encoding.",
+    "instead": "`LumenPopUp` for the same choice in a form.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "@State private var encoding = \"UTF-8\"\n\nLumenStatusMenu(\"Encoding\", selection: $encoding, options: [\"UTF-8\", \"UTF-16\"]) { $0 }"
+   },
+   {
+    "names": [
+     ".lumenFloatingStatus"
+    ],
+    "use": "A few facts floating over the bottom corner of an editor, with a shorter set when narrow.",
+    "instead": "`LumenStatusBar` when the status should have a bar of its own.",
+    "part": "",
+    "shown": [
+     "Workspace"
+    ],
+    "code": "EditorContent()\n    .lumenFloatingStatus {\n        Text(\"Ln 12, Col 4\")\n        Text(\"UTF-8\")\n        Text(\"Spaces: 4\")\n    } folded: {\n        Text(\"Ln 12, Col 4\")\n    }"
+   },
+   {
+    "names": [
+     ".lumenStatePlacement"
+    ],
+    "use": "Loading, error and empty states side by side that should line up at the top, not be centered.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "HStack(alignment: .top) {\n    LumenLoadingState(\"Loading orders\")\n    LumenErrorState(\"No connection\", message: \"Invoices could not be loaded.\")\n}\n.lumenStatePlacement(.top)"
+   },
+   {
+    "names": [
+     ".lumenEmptyMessage"
+    ],
+    "use": "Your own sentence for when one of Lumen's lists, such as the log console, has nothing.",
+    "instead": "`LumenEmptyState` for an empty view you build yourself.",
+    "part": "",
+    "shown": [],
+    "code": "LumenLogConsole([])\n    .lumenEmptyMessage(\"Nothing has been imported yet\")"
+   },
+   {
+    "names": [
+     ".lumenStatusSymbol"
+    ],
+    "use": "An icon that shows a state and should animate into the next one when the state changes.",
+    "instead": "`.lumenNumericText` for a number that changes.",
+    "part": "",
+    "shown": [
+     "Motion"
+    ],
+    "code": "@State private var isDone = false\n\nButton {\n    isDone.toggle()\n} label: {\n    Image(systemName: isDone ? \"checkmark.circle.fill\" : \"clock\")\n        .lumenStatusSymbol(value: isDone)\n}\n.accessibilityLabel(isDone ? \"Done\" : \"Waiting\")"
+   }
+  ]
+ },
+ {
+  "name": "Buttons",
+  "intro": "Where does the button sit, and how much should it stand out? Words: primary, bordered, quiet or tinted. Icon only: toolbar or pane. Menu or explanation: pull-down, info or help button.",
+  "see": [
+   "LumenToolbarIconMenu",
+   "LumenNewItemButton",
+   "LumenPopUp"
+  ],
+  "entries": [
+   {
+    "names": [
+     ".lumenPrimary",
+     "LumenPrimaryButtonStyle"
+    ],
+    "use": "The one main action of a bar, pane or window, so use it no more than once in each.",
+    "instead": "`.lumenBordered` or `.lumenQuiet` for every other action beside it.",
+    "part": "",
+    "shown": [
+     "Utility Window",
+     "Library Window",
+     "Document Window",
+     "Wizard Window"
+    ],
+    "code": "Button(\"Place Order\") { placeOrder() }\n    .buttonStyle(.lumenPrimary)"
+   },
+   {
+    "names": [
+     ".lumenBordered",
+     "LumenBorderedButtonStyle"
+    ],
+    "use": "An ordinary button with a visible edge, often one that opens a popover, panel or sheet.",
+    "instead": "`.lumenPrimary` for the main action; `.lumenQuiet` when it should not draw attention.",
+    "part": "",
+    "shown": [
+     "Popovers",
+     "Menus"
+    ],
+    "code": "@State private var showsFilters = false\n\nButton(\"Filters…\") { showsFilters = true }\n    .buttonStyle(.lumenBordered)\n    .popover(isPresented: $showsFilters) {\n        Text(\"Filter options\").padding()\n    }"
+   },
+   {
+    "names": [
+     ".lumenQuiet",
+     "LumenQuietButtonStyle"
+    ],
+    "use": "A secondary action such as Cancel or Later beside a primary one, with no fill until hover.",
+    "instead": "`.lumenBordered` when it needs a visible edge to be found.",
+    "part": "",
+    "shown": [],
+    "code": "HStack {\n    Button(\"Later\") {}\n        .buttonStyle(.lumenQuiet)\n    Button(\"Install\") { installUpdate() }\n        .buttonStyle(.lumenPrimary)\n}"
+   },
+   {
+    "names": [
+     ".lumenPanelIcon",
+     "LumenPanelIconButtonStyle"
+    ],
+    "use": "An icon button inside a pane, header or row, including one that stays lit while it is on.",
+    "instead": "`.lumenToolbarIcon` for a button in the window's toolbar.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var isPinned = false\n\nButton(\"Pin\", systemImage: isPinned ? \"pin.fill\" : \"pin\") { isPinned.toggle() }\n    .labelStyle(.iconOnly)\n    .buttonStyle(.lumenPanelIcon(isOn: isPinned))\n    .lumenFocusRing()\n    .help(\"Pin\")"
+   },
+   {
+    "names": [
+     ".lumenToolbarIcon",
+     "LumenToolbarIconButtonStyle"
+    ],
+    "use": "An icon button in the window's toolbar.",
+    "instead": "`.lumenPanelIcon` for an icon button inside a pane, tab strip or card.",
+    "part": "",
+    "shown": [
+     "Utility Window",
+     "Library Window"
+    ],
+    "code": "Button(\"Share\", systemImage: \"square.and.arrow.up\") { shareSelection() }\n    .labelStyle(.iconOnly)\n    .buttonStyle(.lumenToolbarIcon)\n    .lumenFocusRing()\n    .help(\"Share\")"
+   },
+   {
+    "names": [
+     ".lumenTinted",
+     "LumenTintedButtonStyle"
+    ],
+    "use": "A small action inside a panel that should be noticed without being the main action.",
+    "instead": "`.lumenPrimary` for the main action; `.lumenBordered` for a neutral button.",
+    "part": "",
+    "shown": [],
+    "code": "Button(\"Rescan Library\") { rescanLibrary() }\n    .buttonStyle(.lumenTinted)"
+   },
+   {
+    "names": [
+     ".lumenPlain",
+     "LumenPlainButtonStyle"
+    ],
+    "use": "A button whose label you draw yourself, such as a tile or a row, with no fill or edge added.",
+    "instead": "`.lumenPanelIcon` for an ordinary icon button, which also shows hover.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "Button {\n    openAlbum()\n} label: {\n    VStack {\n        Image(systemName: \"photo.stack\")\n            .font(.largeTitle)\n        Text(\"Summer\")\n    }\n}\n.buttonStyle(.lumenPlain)\n.lumenFocusRing()"
+   },
+   {
+    "names": [
+     "LumenPullDownButton"
+    ],
+    "use": "An icon that opens a menu of actions, such as Add or More.",
+    "instead": "`LumenPopUp` to choose a value; `LumenToolbarIconMenu` for a menu in a toolbar.",
+    "part": "",
+    "shown": [
+     "Menus",
+     "Forms & Controls"
+    ],
+    "code": "LumenPullDownButton(\"Add\", systemImage: \"plus\") {\n    Button(\"New Note\") { addNote() }\n    Button(\"New Folder\") {}\n}"
+   },
+   {
+    "names": [
+     "LumenInfoButton"
+    ],
+    "use": "An explanation with a heading, one click away beside a setting, status or column header.",
+    "instead": "`LumenHelpButton` for a short note with no heading.",
+    "part": "",
+    "shown": [
+     "Popovers"
+    ],
+    "code": "HStack {\n    Text(\"Offline copies\")\n    LumenInfoButton(\"Offline copies\",\n                    message: \"Downloaded albums play without a network connection.\")\n}"
+   },
+   {
+    "names": [
+     "LumenHelpButton"
+    ],
+    "use": "A round question mark beside a setting that opens a sentence or two of help.",
+    "instead": "`LumenInfoButton` when the explanation needs a heading.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "HStack {\n    Text(\"Keep originals\")\n    LumenHelpButton(\"The unedited file stays beside the edited one.\")\n}"
+   },
+   {
+    "names": [
+     ".lumenFocusRing"
+    ],
+    "use": "Showing keyboard focus on a plain or custom-drawn button or menu, after its button style.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Split Workspace Window"
+    ],
+    "code": "Button(\"Show All\") { showAll() }\n    .buttonStyle(.plain)\n    .lumenFocusRing()"
+   },
+   {
+    "names": [
+     ".lumenCompactControl"
+    ],
+    "use": "A quiet filled background with a thin edge for a small control of your own in a header.",
+    "instead": "`.lumenBordered` for an ordinary button.",
+    "part": "",
+    "shown": [],
+    "code": "Button(\"12 selected\") { showAll() }\n    .buttonStyle(.plain)\n    .padding(.horizontal, 8)\n    .padding(.vertical, 3)\n    .lumenCompactControl()\n    .lumenFocusRing()"
+   }
+  ]
+ },
+ {
+  "name": "Choices",
+  "intro": "Is it on or off, or one of several? On or off: a checkbox in a form, a switch for something that takes effect at once. One of several: segments or radios to show them all, a pop-up to save room.",
+  "see": [
+   "LumenModeSwitcher",
+   "LumenStatusMenu",
+   "LumenSlider"
+  ],
+  "entries": [
+   {
+    "names": [
+     ".lumenCheckbox",
+     "LumenCheckboxStyle"
+    ],
+    "use": "An option in a form or list that is on or off, with its words beside the box.",
+    "instead": "`LumenSwitch` for turning a whole feature on or off.",
+    "part": "",
+    "shown": [
+     "Forms & Controls",
+     "Wizard Window",
+     "Menu Bar Panel"
+    ],
+    "code": "@State private var showsLineNumbers = true\n\nToggle(\"Show line numbers\", isOn: $showsLineNumbers)\n    .toggleStyle(.lumenCheckbox)"
+   },
+   {
+    "names": [
+     "LumenSwitch"
+    ],
+    "use": "Turning a feature on or off at once, with your own text beside it because it draws none.",
+    "instead": "`.lumenCheckbox` for one of several options in a form.",
+    "part": "",
+    "shown": [
+     "Forms & Controls",
+     "Settings",
+     "Sheets & Settings",
+     "Data & Git",
+     "Settings Window"
+    ],
+    "code": "@State private var syncs = true\n\nHStack {\n    Text(\"Sync library\")\n    Spacer()\n    LumenSwitch(isOn: $syncs, label: \"Sync library\")\n}"
+   },
+   {
+    "names": [
+     "LumenPopUp"
+    ],
+    "use": "One choice from a list that is too long or too wide to show at once.",
+    "instead": "`LumenSegmentedControl` for a few short choices; `LumenPullDownButton` for actions.",
+    "part": "",
+    "shown": [
+     "Wizard Window",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var format = \"JPEG\"\n\nLumenPopUp(selection: $format, options: [\"JPEG\", \"PNG\", \"TIFF\"]) { $0 }"
+   },
+   {
+    "names": [
+     "LumenPopUpLabel"
+    ],
+    "use": "The pop-up look on a menu you build yourself, when its items are not just a list of values.",
+    "instead": "`LumenPopUp` for a plain choice from a list.",
+    "part": "",
+    "shown": [
+     "Menus"
+    ],
+    "code": "Menu {\n    Button(\"Summer\") {}\n    Divider()\n    Button(\"New Album…\") { newAlbum() }\n} label: {\n    LumenPopUpLabel(\"Summer\", width: 160)\n}\n.menuStyle(.button)\n.buttonStyle(.plain)\n.menuIndicator(.hidden)"
+   },
+   {
+    "names": [
+     "LumenSegmentedControl"
+    ],
+    "use": "Two to four short choices that should all be visible in one row of a form.",
+    "instead": "`LumenModeSwitcher` for switching what a pane shows; `LumenPopUp` for a longer list.",
+    "part": "",
+    "shown": [
+     "Forms & Controls",
+     "Motion"
+    ],
+    "code": "@State private var size = \"Medium\"\n\nLumenSegmentedControl(selection: $size, options: [\"Small\", \"Medium\", \"Large\"]) { $0 }"
+   },
+   {
+    "names": [
+     "LumenRadioGroup"
+    ],
+    "use": "One of a few choices that need full phrases, or a field of their own under one of them.",
+    "instead": "`LumenSegmentedControl` for short words in a row; `LumenPopUp` for a long list.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var choice = \"all\"\n\nLumenRadioGroup(selection: $choice, options: [\"all\", \"selected\"]) {\n    $0 == \"all\" ? \"Export every photo\" : \"Export only the selected photos\"\n}"
+   },
+   {
+    "names": [
+     "LumenRadioButton"
+    ],
+    "use": "Radio buttons you lay out yourself, such as side by side or among other controls.",
+    "instead": "`LumenRadioGroup` for an ordinary column of them.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var isPortrait = true\n\nHStack {\n    LumenRadioButton(\"Portrait\", isSelected: isPortrait) { isPortrait = true }\n    LumenRadioButton(\"Landscape\", isSelected: !isPortrait) { isPortrait = false }\n}"
+   },
+   {
+    "names": [
+     "LumenCheckboxGrid"
+    ],
+    "use": "Many related on or off options that would make too tall a single column.",
+    "instead": "`.lumenCheckbox` for one or a few.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var title = true\n@State private var artist = true\n@State private var year = false\n@State private var genre = false\n\nLumenCheckboxGrid([\n    LumenCheckboxItem(\"Title\", isOn: $title),\n    LumenCheckboxItem(\"Artist\", isOn: $artist),\n    LumenCheckboxItem(\"Year\", isOn: $year),\n    LumenCheckboxItem(\"Genre\", isOn: $genre),\n])"
+   },
+   {
+    "names": [
+     "LumenDependentGroup"
+    ],
+    "use": "Settings that only make sense while another setting is on.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var backsUp = true\n@State private var includesVideos = false\n\nVStack(alignment: .leading) {\n    Toggle(\"Back up photos\", isOn: $backsUp)\n        .toggleStyle(.lumenCheckbox)\n    LumenDependentGroup(enabled: backsUp) {\n        Toggle(\"Include videos\", isOn: $includesVideos)\n            .toggleStyle(.lumenCheckbox)\n    }\n}"
+   },
+   {
+    "names": [
+     "LumenInheritedPicker"
+    ],
+    "use": "A choice that follows an app-wide default unless the person overrides it for this item.",
+    "instead": "`LumenPopUp` when there is no default to follow.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var format: String?\n\nLumenInheritedPicker(selection: $format, options: [\"JPEG\", \"PNG\"], inherited: \"JPEG\") { $0 }"
+   }
+  ]
+ },
+ {
+  "name": "Entry",
+  "intro": "Ask what the person is putting in: a line of text, a number, a date or time, several items, or a key press. Take the field for that, and an editor when they build a whole list or rule.",
+  "see": [
+   "LumenPopUp",
+   "LumenSettingsTextRow",
+   "LumenSettingsNumberRow",
+   "LumenFilterField"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenTextField"
+    ],
+    "use": "One line of free text in an inspector or form that your app lays out itself.",
+    "instead": "`LumenComboField` to suggest values; `LumenSettingsTextRow` for a named setting.",
+    "part": "",
+    "shown": [
+     "Settings",
+     "Settings Window"
+    ],
+    "code": "@State private var title = \"Morning walk\"\n\nLumenTextField(\"Photo title\", text: $title, onSubmit: { saveTitle(title) })"
+   },
+   {
+    "names": [
+     "LumenNumberField"
+    ],
+    "use": "A number the person knows and wants to type or nudge, kept within limits, with its unit.",
+    "instead": "`LumenSlider` to set a level by feel; `LumenSettingsNumberRow` for a named setting.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var copies = 2\n\nLumenNumberField(value: $copies, in: 1...99, unit: \"copies\")"
+   },
+   {
+    "names": [
+     "LumenComboField"
+    ],
+    "use": "Text that is usually one of a few known values but may also be anything the person types.",
+    "instead": "`LumenPopUp` when only the listed values are allowed.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var genre = \"Jazz\"\n\nLumenComboField(text: $genre, suggestions: [\"Classical\", \"Jazz\", \"Folk\"], prompt: \"Genre\")"
+   },
+   {
+    "names": [
+     "LumenSlider"
+    ],
+    "use": "A level within a range that people set by dragging, such as volume, opacity or a delay.",
+    "instead": "`LumenNumberField` when the exact figure is what matters.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var volume = 60.0\n\nLumenSlider(value: $volume, in: 0...100, step: 5, showsField: true, unit: \"%\")"
+   },
+   {
+    "names": [
+     "LumenDateField"
+    ],
+    "use": "A calendar day, such as a due date, typed or stepped in place, or picked from a calendar popover.",
+    "instead": "`LumenTimeField` for the time of day; use both on one `Date` when you need both.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var due = Date.now\n\nLumenDateField(selection: $due, style: .graphicalPopover)"
+   },
+   {
+    "names": [
+     "LumenDateRangeField"
+    ],
+    "use": "A span of whole days, such as a trip or a report period, typed or picked from a month.",
+    "instead": "`LumenDateField` for a single day.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var trip = Date.now..<Date.now\n\nLumenDateRangeField(selection: $trip)"
+   },
+   {
+    "names": [
+     "LumenTimeField"
+    ],
+    "use": "A time of day, such as when a reminder or a nightly backup should run.",
+    "instead": "`LumenDateField` for the day.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var reminder = Date.now\n\nLumenTimeField(selection: $reminder)"
+   },
+   {
+    "names": [
+     "LumenTokenField"
+    ],
+    "use": "Several short words on one thing, such as tags or recipients, added and removed as chips.",
+    "instead": "`LumenListEditor` for longer entries that each need a row of their own.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var tags = [\"travel\", \"family\"]\n\nLumenTokenField(tokens: $tags, prompt: \"Add tag\", suggestions: [\"travel\", \"work\", \"garden\"])"
+   },
+   {
+    "names": [
+     "LumenStepper"
+    ],
+    "use": "A number changed in small fixed steps with minus and plus, with no typing.",
+    "instead": "`LumenNumberField` when people may want to type the value.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var guests = 2.0\n\nLumenStepper(value: $guests, in: 1...12, formatter: { \"\\($0.formatted()) guests\" })"
+   },
+   {
+    "names": [
+     "LumenListEditor"
+    ],
+    "use": "A list of short strings the person adds to and removes from, such as ignored file names.",
+    "instead": "`LumenTokenField` for a few short tags; `LumenKeyValueEditor` for names with values.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var ignored = [\"*.tmp\", \"*.log\"]\n\nLumenListEditor(items: $ignored, addPrompt: \"Add pattern\", monospaced: true)"
+   },
+   {
+    "names": [
+     "LumenSentenceRow"
+    ],
+    "use": "A setting that reads best as a sentence with its controls inside, such as a limit on uploads.",
+    "instead": "`LumenSettingsRow` for a plain name with one control.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var limits = true\n@State private var speed = 500\n\nLumenSentenceRow(isOn: $limits, label: \"Limit uploads\") {\n    LumenSentenceText(\"Limit uploads to\")\n    LumenNumberField(value: $speed, in: 50...5000, step: 50)\n    LumenSentenceText(\"KB/s\")\n}"
+   },
+   {
+    "names": [
+     "LumenSentenceText"
+    ],
+    "use": "The words between the controls of such a sentence.",
+    "instead": "",
+    "part": "LumenSentenceRow",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     "LumenKeyValueEditor"
+    ],
+    "use": "Pairs of names and values that the person makes up, such as environment variables.",
+    "instead": "`LumenListEditor` for single strings.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var fields = [\n    LumenKeyValue(key: \"artist\", value: \"Unknown\"),\n    LumenKeyValue(key: \"year\", value: \"2024\")\n]\n\nLumenKeyValueEditor(entries: $fields)"
+   },
+   {
+    "names": [
+     "LumenShortcutRecorder"
+    ],
+    "use": "Letting people choose their own keyboard shortcut for a command.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Search & Navigation"
+    ],
+    "code": "@State private var shortcut: KeyboardShortcut? = KeyboardShortcut(\"n\", modifiers: .command)\n\nLumenShortcutRecorder(shortcut: $shortcut)"
+   },
+   {
+    "names": [
+     ".lumenExactText"
+    ],
+    "use": "Keys, identifiers and hashes that must stay as typed, with no smart quotes or autocorrection.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "@State private var licenseKey = \"\"\n\nLumenTextField(\"License key\", text: $licenseKey, monospaced: true)\n    .lumenExactText()"
+   },
+   {
+    "names": [
+     ".lumenFieldStyle"
+    ],
+    "use": "A plain `TextField` of your own, for a bar or a row where `LumenTextField` is too much. It keeps its font's height.",
+    "instead": "`LumenTextField` for a field in a form, `LumenInlineField` in a `LumenFieldRow`.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var caption = \"\"\n\nTextField(\"Caption\", text: $caption)\n    .lumenFieldStyle(.plain)\n    .font(.title3)"
+   },
+   {
+    "names": [
+     "LumenRuleEditor"
+    ],
+    "use": "Rules the person builds from conditions, such as a saved search or a mail filter.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var match = LumenRuleMatch.all\n@State private var conditions = [\n    LumenRuleCondition(field: \"Name\", comparison: \"contains\", value: \"draft\")\n]\n\nLumenRuleEditor(match: $match, conditions: $conditions, fields: [\"Name\", \"Kind\"],\n                comparisons: { _ in [\"is\", \"contains\"] })"
+   },
+   {
+    "names": [
+     "LumenCompletionList"
+    ],
+    "use": "Suggestions under the cursor while someone types in an editor or command line you built.",
+    "instead": "`LumenComboField` for a field with a fixed set of suggestions.",
+    "part": "",
+    "shown": [
+     "Search & Navigation"
+    ],
+    "code": "@State private var selection: String? = \"swift.print\"\n\nLumenCompletionList([\n    LumenCompletion(id: \"swift.print\", \"print\", detail: \"(String)\", kind: .function),\n    LumenCompletion(id: \"task.priority\", \"priority\", detail: \"Int\", kind: .property)\n], typed: \"pri\", selection: $selection, onAccept: { insert($0.name) })"
+   }
+  ]
+ },
+ {
+  "name": "Pickers",
+  "intro": "Ask what is being picked: any color (color well, or a grid of them), one of the theme's hues (hue swatches in a row, or a hue button that opens them), an icon, or a font.",
+  "see": [
+   "LumenPopUp",
+   "LumenSwitch",
+   "LumenThemeGallery",
+   "LumenAppearanceSettings"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenColorWell"
+    ],
+    "use": "Letting people choose any color, such as a highlight or background, in the system color panel.",
+    "instead": "`LumenHueSwatchPicker` for a category color that should follow the theme.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var highlight = Color.yellow\n\nLumenColorWell(\"Highlight\", color: $highlight)"
+   },
+   {
+    "names": [
+     "LumenHueSwatchPicker"
+    ],
+    "use": "A color for a folder, tag or label, chosen from the theme's hues shown side by side.",
+    "instead": "`LumenHuePickerButton` when there is only room for one control.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window"
+    ],
+    "code": "@State private var hue = LumenToken.hueBlue\n\nLumenHueSwatchPicker(selection: $hue)"
+   },
+   {
+    "names": [
+     "LumenHuePickerButton"
+    ],
+    "use": "The same choice of hue in a tight row, such as in an inspector, with the swatches in a popover.",
+    "instead": "`LumenHueSwatchPicker` when there is room to show them all.",
+    "part": "",
+    "shown": [
+     "Popovers"
+    ],
+    "code": "@State private var hue = LumenToken.hueGreen\n\nLumenHuePickerButton(\"Folder Color\", selection: $hue)"
+   },
+   {
+    "names": [
+     "LumenCodeFontPicker"
+    ],
+    "use": "The Settings control where people choose the monospaced font and size your app shows code in.",
+    "instead": "`LumenFontPicker` when the style matters too, or for fonts that aren't monospaced.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "@AppStorage(\"editor.codeFont\") private var codeFont = LumenCodeFont.standard\n\nLumenCodeFontPicker(selection: $codeFont)"
+   },
+   {
+    "names": [
+     "LumenFontPicker"
+    ],
+    "use": "Choosing a font by family, style and size, from monospaced families unless you pass others.",
+    "instead": "`LumenCodeFontPicker` for the code font that Lumen's monospaced text follows.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var family = \"Menlo\"\n@State private var style = \"Regular\"\n@State private var size = 14.0\n\nLumenFontPicker(family: $family, style: $style, size: $size)"
+   },
+   {
+    "names": [
+     "LumenIconPicker"
+    ],
+    "use": "Letting people give an item, such as a notebook or a project, an icon from a set you offer.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var icon = \"book\"\n\nLumenIconPicker(selection: $icon, choices: [\n    LumenIconChoice(id: \"book\", systemImage: \"book.fill\", hue: .hueBlue),\n    LumenIconChoice(id: \"star\", systemImage: \"star.fill\", hue: .hueYellow),\n    LumenIconChoice(id: \"leaf\", systemImage: \"leaf.fill\", hue: .hueGreen)\n])"
+   },
+   {
+    "names": [
+     "LumenColorGrid"
+    ],
+    "use": "Many related colors edited together, named by row and column, such as a color scheme.",
+    "instead": "`LumenColorWell` for one or two colors.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var colors: [[Color]] = [[.black, .gray], [.red, .pink]]\n\nLumenColorGrid(rows: [\"Text\", \"Accent\"], columns: [\"Normal\", \"Bright\"]) { row, column in\n    $colors[row][column]\n}"
+   },
+   {
+    "names": [
+     "LumenSwatchStrip"
+    ],
+    "use": "A small preview of a set of colors, beside the name of a color scheme. It isn't clickable.",
+    "instead": "`LumenSwatchMenuLabel` for the same preview on a menu item.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "HStack {\n    LumenSwatchStrip([.red, .orange, .yellow, .green, .blue])\n    Text(\"Sunset\")\n}"
+   },
+   {
+    "names": [
+     "LumenSwatchMenuLabel"
+    ],
+    "use": "Menu items that each choose a color scheme and show its colors.",
+    "instead": "`LumenSwatchStrip` outside a menu.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var scheme = \"sunset\"\n\nMenu(\"Color Scheme\") {\n    Button { scheme = \"sunset\" } label: {\n        LumenSwatchMenuLabel(\"Sunset\", colors: [.red, .orange, .yellow])\n    }\n    Button { scheme = \"ocean\" } label: {\n        LumenSwatchMenuLabel(\"Ocean\", colors: [.blue, .teal, .mint])\n    }\n}"
+   }
+  ]
+ },
+ {
+  "name": "Settings",
+  "intro": "How many categories? Many: the sidebar settings view. A few: a tab view with the settings tab modifier. Inside each, use a pane, native controls, and a settings row where a setting needs more.",
+  "see": [
+   "LumenFormSection",
+   "LumenSwitch",
+   "LumenThemeGallery",
+   "LumenBanner",
+   "LumenEmptyState"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenSettingsPane"
+    ],
+    "use": "One category of a settings window: its icon, title and summary above its settings.",
+    "instead": "`LumenSettingsHeader` when you lay out the rest of the page yourself.",
+    "part": "",
+    "shown": [
+     "Settings",
+     "Settings Window"
+    ],
+    "code": "@State private var reopens = true\n\nLumenSettingsPane(\"General\", systemImage: \"gearshape.fill\", hue: .hueGraphite,\n                  summary: \"How the app starts.\") {\n    Toggle(\"Reopen windows from last time\", isOn: $reopens)\n}"
+   },
+   {
+    "names": [
+     "LumenSettingsRow"
+    ],
+    "use": "A setting that needs a line of explanation, with its control at the trailing edge.",
+    "instead": "`Toggle` or `Picker` alone when the name says enough; `LumenSettingsTextRow` for text.",
+    "part": "",
+    "shown": [
+     "Settings",
+     "Forms & Controls",
+     "Sheets & Settings",
+     "Settings Window"
+    ],
+    "code": "@State private var savesDrafts = true\n\n// `.rich` is the pane style made for these rows.\nLumenSettingsPane(\"Writing\", systemImage: \"pencil\", hue: .hueBlue, style: .rich) {\n    LumenSettingsRow(\"Autosave\", description: \"Saves notes as you type.\") {\n        Toggle(\"Autosave\", isOn: $savesDrafts).toggleStyle(.switch)\n    }\n}"
+   },
+   {
+    "names": [
+     "LumenSettingsSidebarView"
+    ],
+    "use": "A settings window with a sidebar of categories, a search field and Back and Forward.",
+    "instead": "`.lumenSettingsTab` for a few categories that don't need search.",
+    "part": "",
+    "shown": [
+     "Settings Window"
+    ],
+    "code": "// The whole content of the `Settings` scene; see `.lumenSettingsScene`.\nLumenSettingsSidebarView([\n    LumenSettingsCategory(id: \"app.general\", title: \"General\", systemImage: \"gearshape.fill\",\n                          hue: .hueGraphite) { GeneralPane() },\n    LumenSettingsCategory(id: \"app.sync\", title: \"Sync\", systemImage: \"arrow.clockwise\",\n                          hue: .hueTeal, keywords: [\"account\"]) { SyncPane() },\n])"
+   },
+   {
+    "names": [
+     ".lumenSettingsScene"
+    ],
+    "use": "Giving the `Settings` scene that holds the sidebar view its title bar and window sizing.",
+    "instead": "",
+    "part": "LumenSettingsSidebarView",
+    "shown": [
+     "Settings Window"
+    ],
+    "code": "Settings {\n    LumenSettingsSidebarView([\n        LumenSettingsCategory(id: \"app.general\", title: \"General\",\n                              systemImage: \"gearshape.fill\",\n                              hue: .hueGraphite) { GeneralPane() },\n    ])\n}\n.lumenSettingsScene()"
+   },
+   {
+    "names": [
+     ".lumenSettingsTab"
+    ],
+    "use": "A settings window with a few categories as tabs, each with a colored icon.",
+    "instead": "`LumenSettingsSidebarView` for many categories or when people need to search.",
+    "part": "",
+    "shown": [
+     "Settings"
+    ],
+    "code": "// The content of the `Settings` scene.\nTabView {\n    GeneralPane()\n        .lumenSettingsTab(\"General\", systemImage: \"gearshape.fill\", hue: .hueGraphite)\n    SyncPane()\n        .lumenSettingsTab(\"Sync\", systemImage: \"arrow.clockwise\", hue: .hueTeal)\n}"
+   },
+   {
+    "names": [
+     "LumenAppearanceSettings"
+    ],
+    "use": "A finished Appearance category: row density, following the system accent color and choosing a theme.",
+    "instead": "`LumenThemeGallery` for the themes alone.",
+    "part": "",
+    "shown": [
+     "Settings",
+     "Settings Window"
+    ],
+    "code": "// Put `.lumenDensityRoot()` on the app's windows so the density choice reaches them.\nLumenAppearanceSettings()"
+   },
+   {
+    "names": [
+     "LumenSettingsTextRow"
+    ],
+    "use": "A setting the person types, such as a name, an address or a folder path.",
+    "instead": "`LumenSettingsNumberRow` for a whole number.",
+    "part": "",
+    "shown": [
+     "Settings Window"
+    ],
+    "code": "@State private var folder = \"~/Music/Library\"\n\nForm {\n    LumenSettingsTextRow(\"Library folder\", text: $folder, monospaced: true)\n}\n.formStyle(.grouped)"
+   },
+   {
+    "names": [
+     "LumenSettingsNumberRow"
+    ],
+    "use": "A whole number within limits, with its unit, such as a timeout or a size.",
+    "instead": "`LumenSettingsRow` with a `Slider` or `Picker` when an exact number doesn't matter.",
+    "part": "",
+    "shown": [
+     "Settings Window"
+    ],
+    "code": "@State private var interval = 30\n\nForm {\n    LumenSettingsNumberRow(\"Save every\", value: $interval, in: 5...600, unit: \"seconds\",\n                           step: 5)\n}\n.formStyle(.grouped)"
+   },
+   {
+    "names": [
+     "LumenSettingsButtonRow"
+    ],
+    "use": "Buttons that act on the settings above them, lined up with the controls in a form.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Settings Window"
+    ],
+    "code": "Form {\n    LumenSettingsButtonRow {\n        Button(\"Restore Defaults\") { restoreDefaults() }\n        Button(\"Sync Now\") { syncNow() }\n    }\n}\n.formStyle(.grouped)"
+   },
+   {
+    "names": [
+     "LumenSettingsStatusRow"
+    ],
+    "use": "Telling how something stands, such as a connection or a last backup, inside a settings form.",
+    "instead": "`LumenIntegrationRow` when the person can also switch it on or off.",
+    "part": "",
+    "shown": [
+     "Settings Window"
+    ],
+    "code": "Form {\n    LumenSettingsStatusRow(\"Backup\", detail: \"The last backup finished today.\",\n                           tone: .success)\n}\n.formStyle(.grouped)"
+   },
+   {
+    "names": [
+     "LumenSettingsEmptyRow"
+    ],
+    "use": "A settings section with nothing to list yet, with an optional button that fixes that.",
+    "instead": "`LumenEmptyState` when a whole page or pane is empty.",
+    "part": "",
+    "shown": [
+     "Settings Window"
+    ],
+    "code": "Form {\n    LumenSettingsEmptyRow(\"No folders added\", detail: \"Add a folder to watch for photos.\",\n                          actionTitle: \"Add Folder…\") { addFolder() }\n}\n.formStyle(.grouped)"
+   },
+   {
+    "names": [
+     "LumenIntegrationRow"
+    ],
+    "use": "A helper tool or service the person switches on, showing whether it was found or is running.",
+    "instead": "`LumenSettingsStatusRow` for a state alone; `LumenManagedToolRow` for a tool your app installs.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var isOn = true\n\nLumenSettingsCard {\n    LumenIntegrationRow(isOn: $isOn, name: \"Spell Checker\", detail: \"Checks notes as you type\",\n                        status: .running, onRefresh: { checkAgain() })\n}"
+   },
+   {
+    "names": [
+     "LumenSettingsCard"
+    ],
+    "use": "A few related rows in one rounded box, with lines between them, outside a grouped form.",
+    "instead": "`.lumenCard` for other content; `LumenSettingsPane` already draws boxes in its default style.",
+    "part": "",
+    "shown": [
+     "Forms & Controls",
+     "Wizard Window"
+    ],
+    "code": "@State private var includesSubfolders = true\n@State private var showsHidden = false\n\nLumenSettingsCard {\n    Toggle(\"Include subfolders\", isOn: $includesSubfolders)\n    Toggle(\"Show hidden files\", isOn: $showsHidden)\n}"
+   },
+   {
+    "names": [
+     "LumenSettingsGroup"
+    ],
+    "use": "Rows and controls that belong together in a rich pane, set apart by space and not by a box.",
+    "instead": "`LumenSettingsCard` for a visible box; `LumenFormSection` when the group needs a title.",
+    "part": "",
+    "shown": [
+     "Settings",
+     "Settings Window"
+    ],
+    "code": "@State private var path = \"\"\n\nLumenSettingsGroup {\n    LumenSettingsRow(\"Export folder\", description: \"Where finished files are saved.\") {\n        Button(\"Choose…\") { chooseFolder() }\n    }\n    TextField(\"Folder path\", text: $path)\n}"
+   },
+   {
+    "names": [
+     "LumenSettingsHeader"
+    ],
+    "use": "The icon, title and summary at the top of a settings page that you lay out yourself.",
+    "instead": "`LumenSettingsPane`, which already has this header.",
+    "part": "",
+    "shown": [
+     "Sheets & Settings",
+     "Settings Window"
+    ],
+    "code": "LumenSettingsHeader(\"Appearance\", systemImage: \"paintpalette.fill\", hue: .hueViolet,\n                    summary: \"Theme, color and density.\")"
+   },
+   {
+    "names": [
+     ".lumenSettingsQuery"
+    ],
+    "use": "Highlighting the settings rows that match a search field you provide yourself.",
+    "instead": "`LumenSettingsSidebarView` when you use that window; its own search already does this.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var query = \"\"\n@State private var playsSounds = true\n\nVStack {\n    TextField(\"Search Settings\", text: $query)\n    LumenSettingsRow(\"Play sounds\") {\n        Toggle(\"Play sounds\", isOn: $playsSounds)\n    }\n    .lumenSettingsQuery(query)\n}"
+   },
+   {
+    "names": [
+     ".lumenSettingsPreferredSize"
+    ],
+    "use": "Opening the settings window at your own size instead of one fitted to the tallest category.",
+    "instead": "",
+    "part": "LumenSettingsSidebarView",
+    "shown": [],
+    "code": "LumenSettingsSidebarView([\n    LumenSettingsCategory(id: \"app.general\", title: \"General\", systemImage: \"gearshape.fill\",\n                          hue: .hueGraphite) { GeneralPane() },\n])\n.lumenSettingsPreferredSize(CGSize(width: 900, height: 600))"
+   }
+  ]
+ },
+ {
+  "name": "Forms and Sheets",
+  "intro": "A sheet frames a task that has to be finished or canceled. Inside it, group labeled controls in form sections. For the details of one item shown on a card in a window, use a field list.",
+  "see": [
+   "LumenSettingsPane",
+   "LumenSettingsRow",
+   "LumenInspector",
+   "LumenWizardWindow"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenSheet"
+    ],
+    "use": "A short task over a window, such as naming something new, that ends in one action or Cancel.",
+    "instead": "`LumenWizardWindow` for several steps; `.lumenInputPalette` to ask for one value; a system alert for a plain yes or no.",
+    "part": "",
+    "shown": [
+     "Sheets & Settings"
+    ],
+    "code": "@State private var isPresented = false\n@State private var name = \"\"\n\nButton(\"New Playlist…\") { isPresented = true }\n    .sheet(isPresented: $isPresented) {\n        LumenSheet(\"New Playlist\", systemImage: \"music.note.list\",\n                   onCancel: { isPresented = false },\n                   primary: LumenBarAction(\"Create\", isEnabled: !name.isEmpty) {\n                       createPlaylist(name)\n                       isPresented = false\n                   }) {\n            LumenFormRow(\"Name\") { LumenTextField(text: $name) }\n        }\n        .frame(width: 420, height: 220)\n    }"
+   },
+   {
+    "names": [
+     "LumenFormSection"
+    ],
+    "use": "A titled group of controls in a sheet or a custom pane.",
+    "instead": "SwiftUI `Section` inside a grouped `Form`; `LumenFieldList` for one item's details.",
+    "part": "",
+    "shown": [
+     "Sheets & Settings",
+     "Settings",
+     "Settings Window"
+    ],
+    "code": "@State private var title = \"Summer\"\n@State private var copies = 1\n\nLumenFormSection(\"Print\") {\n    LumenFormRow(\"Title\") { LumenTextField(text: $title) }\n    LumenFormRow(\"Copies\") { LumenNumberField(value: $copies, in: 1...20) }\n}"
+   },
+   {
+    "names": [
+     "LumenFormRow"
+    ],
+    "use": "A label in a fixed column with any control beside it, so the controls of a form line up.",
+    "instead": "`LumenFieldRow` on a field list, with the value at the trailing edge.",
+    "part": "LumenFormSection",
+    "shown": [
+     "Forms & Controls",
+     "Components"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     "LumenFieldList"
+    ],
+    "use": "The details of one item, such as an account or a server, edited on a titled card.",
+    "instead": "`LumenFormSection` in a sheet.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var address = \"files.example.com\"\n@State private var password = \"\"\n\nLumenFieldList(\"Home Server\", systemImage: \"server.rack\", hue: .hueGreen) {\n    LumenFieldRow(\"Address\", text: $address)\n    LumenFieldRow(\"Password\", text: $password, secure: true)\n}"
+   },
+   {
+    "names": [
+     "LumenFieldRow"
+    ],
+    "use": "One named value on the card: a plain or secure text field, or any control you give it.",
+    "instead": "",
+    "part": "LumenFieldList",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     "LumenInlineField"
+    ],
+    "use": "The row's borderless field, written out when you put something else beside it in the row.",
+    "instead": "`LumenTextField` for a bordered field anywhere else.",
+    "part": "LumenFieldRow",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var folder = \"Photos\"\n\nLumenFieldRow(\"Folder\") {\n    HStack {\n        LumenInlineField(text: $folder, prompt: \"(optional)\")\n        Button(\"Choose…\") { chooseFolder() }\n    }\n}"
+   }
+  ]
+ },
+ {
+  "name": "Search and Commands",
+  "intro": "What is the person after? A command by name: the command palette. Text inside files: the find panel with search results. One typed value: an input palette. Keys to learn: the shortcuts sheet.",
+  "see": [
+   "LumenCommandMenu",
+   "LumenFilterField",
+   ".lumenPanelCommands",
+   ".lumenPaneCommands"
+  ],
+  "entries": [
+   {
+    "names": [
+     ".lumenCommandPalette"
+    ],
+    "use": "Letting people find and run any command by typing its name, in a panel that opens with ⌘K.",
+    "instead": "`LumenFindPanel` for searching text; `.lumenCommandMenu` for a short list of actions.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "@State private var showsPalette = false\n\nLibraryContent()\n    .lumenCommandPalette(isPresented: $showsPalette, commands: [\n        LumenCommand(id: \"note.new\", \"New Note\", category: \"File\",\n                     systemImage: \"square.and.pencil\") { newNote() },\n        LumenCommand(id: \"note.export\", \"Export as PDF\", category: \"File\",\n                     systemImage: \"square.and.arrow.up\") { exportNote() },\n    ])"
+   },
+   {
+    "names": [
+     "LumenViewCommands"
+    ],
+    "use": "Menu bar items for the command palette, showing and hiding side panels and switching tabs.",
+    "instead": "`CommandMenu` for your app's own commands.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "// Add to a scene with `.commands`. Panel items act on windows using `.lumenPanelCommands`.\nLumenViewCommands()"
+   },
+   {
+    "names": [
+     ".lumenMenuOwnsShortcuts"
+    ],
+    "use": "A window of an app with these menu items, so its toolbar and palette don't claim their keys.",
+    "instead": "",
+    "part": "LumenViewCommands",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "LibraryContent()\n    .lumenMenuOwnsShortcuts()"
+   },
+   {
+    "names": [
+     "LumenFindPanel"
+    ],
+    "use": "Searching the text of many files from a sidebar, with a choice of where to look and optional replacing.",
+    "instead": "`LumenFilterField` for filtering one list; `.lumenCommandPalette` for finding commands.",
+    "part": "",
+    "shown": [
+     "Search & Navigation"
+    ],
+    "code": "@State private var query = LumenFindQuery()\n@State private var scope = \"All Notes\"\n\nLumenFindPanel(query: $query, scope: $scope, scopes: [\"All Notes\", \"Open Notes\"],\n               scopeTitle: { $0 }, onFind: { find(query) },\n               onReplaceAll: { replaceAll(query) })"
+   },
+   {
+    "names": [
+     "LumenSearchResults"
+    ],
+    "use": "Matching lines from many files, grouped by file, where clicking a line opens it.",
+    "instead": "`LumenHighlightedText` for marking matches in a list of your own.",
+    "part": "",
+    "shown": [
+     "Search & Navigation"
+    ],
+    "code": "@State private var collapsed: Set<String> = []\n\nLumenSearchResults([\n    LumenSearchFile(id: \"notes/trip.txt\", name: \"trip.txt\", matches: [\n        LumenSearchMatch(line: 4, text: \"Book the train to the coast\", ranges: [9..<14]),\n    ]),\n], collapsed: $collapsed) { file, match in\n    open(file.id, line: match.line)\n}"
+   },
+   {
+    "names": [
+     ".lumenShortcutsSheet"
+    ],
+    "use": "A searchable list of your app's keyboard shortcuts that people open from the Help menu.",
+    "instead": "`LumenShortcutsSheet` when you present the list yourself.",
+    "part": "",
+    "shown": [],
+    "code": "// Also add `LumenShortcutsCommands()` to the scene: it opens this sheet (⌘/).\nLibraryContent()\n    .lumenShortcutsSheet(groups: [\n        LumenShortcutGroup(id: \"file\", title: \"File\", shortcuts: [\n            LumenShortcut(id: \"note.new\", title: \"New Note\", shortcut: .init(\"n\")),\n        ]),\n    ])"
+   },
+   {
+    "names": [
+     "LumenShortcutsCommands"
+    ],
+    "use": "Adding Help › Keyboard Shortcuts to the menu bar, which opens the focused window's list.",
+    "instead": "",
+    "part": ".lumenShortcutsSheet",
+    "shown": [],
+    "code": "LumenShortcutsCommands()"
+   },
+   {
+    "names": [
+     "LumenKeycap"
+    ],
+    "use": "Showing a key combination in your own panel or help text; native menus draw their own.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Components",
+     "Settings",
+     "Settings Window"
+    ],
+    "code": "HStack {\n    Text(\"Search the library\")\n    LumenKeycap(KeyboardShortcut(\"f\", modifiers: [.command, .shift]))\n}"
+   },
+   {
+    "names": [
+     "LumenHighlightedText"
+    ],
+    "use": "Marking the matching part of each name in a list that you filter yourself.",
+    "instead": "`LumenSearchResults` for matching lines grouped by file.",
+    "part": "",
+    "shown": [
+     "Search & Navigation"
+    ],
+    "code": "@State private var query = \"sun\"\n\nVStack(alignment: .leading) {\n    TextField(\"Filter\", text: $query)\n    LumenHighlightedText(\"Sunset over the harbor\", matching: query)\n}"
+   },
+   {
+    "names": [
+     ".lumenGoToLine"
+    ],
+    "use": "Jumping to a line, or a line and column, that the person types into a floating field.",
+    "instead": "`.lumenInputPalette` for any other single value.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var showsGoToLine = false\n\nLibraryContent()\n    .toolbar { Button(\"Go to Line…\") { showsGoToLine = true } }\n    .lumenGoToLine(isPresented: $showsGoToLine) { line, column in\n        jump(to: line, column: column)\n    }"
+   },
+   {
+    "names": [
+     ".lumenInputPalette"
+    ],
+    "use": "Asking for one value, such as a page number or a name, in a floating field instead of a sheet.",
+    "instead": "`.lumenGoToLine` for line numbers; `LumenSheet` when there is more than one value.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var asksForPage = false\n\nLibraryContent()\n    .toolbar { Button(\"Go to Page…\") { asksForPage = true } }\n    .lumenInputPalette(isPresented: $asksForPage, placeholder: \"Page number\",\n                       systemImage: \"number\", isValid: { Int($0) != nil }) { text in\n        showPage(Int(text) ?? 1)\n    }"
+   },
+   {
+    "names": [
+     "LumenShortcutsSheet"
+    ],
+    "use": "The searchable shortcut list in a sheet or utility window that you open yourself.",
+    "instead": "`.lumenShortcutsSheet` to open it from the Help menu.",
+    "part": "",
+    "shown": [],
+    "code": "LumenShortcutsSheet(groups: [\n    LumenShortcutGroup(id: \"playback\", title: \"Playback\", shortcuts: [\n        LumenShortcut(id: \"play\", title: \"Play or Pause\", shortcut: .init(.space)),\n    ]),\n])"
+   },
+   {
+    "names": [
+     ".lumenShortcutsPreferredSize"
+    ],
+    "use": "Opening the shortcut list at your own width and height; long lists scroll.",
+    "instead": "",
+    "part": "LumenShortcutsSheet",
+    "shown": [],
+    "code": "LumenShortcutsSheet(groups: LumenShortcutsCommands.shortcutGroups)\n    .lumenShortcutsPreferredSize(CGSize(width: 480, height: 400))"
+   },
+   {
+    "names": [
+     "LumenCommandPalette"
+    ],
+    "use": "The command palette placed inside a window or panel of your own, not floating over one.",
+    "instead": "`.lumenCommandPalette` for the usual palette over a window.",
+    "part": "",
+    "shown": [],
+    "code": "LumenCommandPalette([\n    LumenCommand(id: \"order.new\", \"New Order\", category: \"Orders\",\n                 systemImage: \"plus\") { newOrder() },\n], onDismiss: { closePanel() })"
+   },
+   {
+    "names": [
+     ".lumenCommandPaletteSize"
+    ],
+    "use": "A wider or taller palette, for long command names or many results.",
+    "instead": "",
+    "part": ".lumenCommandPalette",
+    "shown": [],
+    "code": "@State private var showsPalette = false\n\nLibraryContent()\n    .lumenCommandPalette(isPresented: $showsPalette, commands: [\n        LumenCommand(id: \"note.new\", \"New Note\", category: \"File\",\n                     systemImage: \"square.and.pencil\") { newNote() },\n    ])\n    .lumenCommandPaletteSize(width: 700, maximumListHeight: 460)"
+   },
+   {
+    "names": [
+     "LumenInputPalette"
+    ],
+    "use": "A large field that asks for one value, placed inside a window or panel of your own.",
+    "instead": "`.lumenInputPalette` to float it over a window.",
+    "part": "",
+    "shown": [
+     "Search & Navigation"
+    ],
+    "code": "LumenInputPalette(\"Playlist name\", systemImage: \"music.note.list\",\n                  help: \"Press Return to create it.\",\n                  onSubmit: { createPlaylist($0) })"
+   },
+   {
+    "names": [
+     ".lumenInputPaletteSize"
+    ],
+    "use": "A wider or taller input palette, for long values or help text.",
+    "instead": "",
+    "part": ".lumenInputPalette",
+    "shown": [],
+    "code": "LumenInputPalette(\"Web address\", systemImage: \"link\", onSubmit: { openAddress($0) })\n    .lumenInputPaletteSize(width: 640, maximumContentHeight: nil)"
+   }
+  ]
+ },
+ {
+  "name": "Menus and Popovers",
+  "intro": "A list of actions? Keep a native menu and add menu labels; use a command menu only for subtitles or keycaps in a popover. Text or controls: the popover modifier, or its content view for buttons.",
+  "see": [
+   ".lumenCommandPalette",
+   ".lumenLaunchMenu",
+   "LumenPullDownButton",
+   "LumenInfoButton"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenMenuLabel"
+    ],
+    "use": "A colored icon on a native menu item; macOS decides whether to show it, and macOS 27 usually hides it.",
+    "instead": "`.lumenCommandMenu` when items need a subtitle and icons that always show.",
+    "part": "",
+    "shown": [
+     "Menus"
+    ],
+    "code": "Menu(\"Actions\") {\n    Button { duplicate() } label: {\n        LumenMenuLabel(\"Duplicate\", systemImage: \"doc.on.doc.fill\", hue: .hueBlue)\n    }\n    Button(role: .destructive) { delete() } label: {\n        LumenMenuLabel(\"Delete\", systemImage: \"trash.fill\", hue: .hueRed)\n    }\n}"
+   },
+   {
+    "names": [
+     ".lumenPopover"
+    ],
+    "use": "A short explanation or a few details under a titled header, opened from a button.",
+    "instead": "`LumenPopoverContent` when it ends in buttons; `LumenInfoButton` for one message behind an icon.",
+    "part": "",
+    "shown": [
+     "Popovers"
+    ],
+    "code": "@State private var showsDetails = false\n\nButton(\"Photo Details\") { showsDetails = true }\n    .lumenPopover(isPresented: $showsDetails, title: \"Harbor at dusk\",\n                  subtitle: \"4032 × 3024\", systemImage: \"photo\") {\n        Text(\"Taken on June 3 and edited once.\")\n    }"
+   },
+   {
+    "names": [
+     "LumenPopoverContent"
+    ],
+    "use": "A popover that ends in buttons such as Cancel and Export, shown with your own `.popover`.",
+    "instead": "`.lumenPopover` when it needs no buttons at the bottom.",
+    "part": "",
+    "shown": [
+     "Popovers"
+    ],
+    "code": "@State private var isExporting = false\n\nButton(\"Export…\") { isExporting = true }\n    .popover(isPresented: $isExporting) {\n        LumenPopoverContent(\"Export Playlist\", systemImage: \"square.and.arrow.up\") {\n            Text(\"Saves the track list as a text file.\")\n        } footer: {\n            Button(\"Cancel\") { isExporting = false }\n            Button(\"Export\") { exportPlaylist() }.keyboardShortcut(.defaultAction)\n        }\n    }"
+   },
+   {
+    "names": [
+     ".lumenCommandMenu"
+    ],
+    "use": "Quick actions from a button that need subtitles, colored icons or visible key combinations.",
+    "instead": "`Menu` for ordinary actions; `.lumenCommandPalette` when people search by name.",
+    "part": "",
+    "shown": [
+     "Menus"
+    ],
+    "code": "@State private var showsMenu = false\n\nButton(\"Add\") { showsMenu = true }\n    .lumenCommandMenu(isPresented: $showsMenu, entries: [\n        .item(id: \"add.note\", \"Note\", subtitle: \"A blank page\",\n              systemImage: \"note.text\", hue: .hueYellow) { addNote() },\n        .separator(),\n        .item(id: \"add.import\", \"Import Files…\",\n              systemImage: \"square.and.arrow.down\", hue: .hueBlue) { importFiles() },\n    ])"
+   },
+   {
+    "names": [
+     "LumenCommandMenu"
+    ],
+    "use": "A list of actions with subtitles or keycaps in a panel or overlay that you present yourself.",
+    "instead": "`.lumenCommandMenu` to open it in a popover from a button.",
+    "part": "",
+    "shown": [
+     "Menus"
+    ],
+    "code": "LumenCommandMenu([\n    .section(\"Sort By\"),\n    .item(id: \"sort.name\", \"Name\", isChecked: true) { sort(by: \"name\") },\n    .item(id: \"sort.date\", \"Date Added\") { sort(by: \"date\") },\n], onDismiss: { closePanel() })"
+   },
+   {
+    "names": [
+     ".lumenCommandMenuMaximumHeight"
+    ],
+    "use": "A long command menu that should start scrolling at a height you choose.",
+    "instead": "",
+    "part": ".lumenCommandMenu",
+    "shown": [],
+    "code": "LumenCommandMenu((1...30).map { number in\n    .item(id: \"chapter.\\(number)\", \"Chapter \\(number)\")\n})\n.lumenCommandMenuMaximumHeight(240)"
+   }
+  ]
+ },
+ {
+  "name": "Text and Labels",
+  "intro": "For a small label ask what it says: a state (badge), how many (count), which category (tag), a name with its value (pill) or what kind of thing (symbol badge). Long text: read or edit?",
+  "see": [
+   "LumenStatusLabel",
+   "LumenKeycap",
+   "LumenHighlightedText",
+   "LumenCodeListing"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenBadge"
+    ],
+    "use": "A short fact about something, such as Draft or Signed, colored by what it means.",
+    "instead": "`LumenStatusLabel` for a state such as Running; `LumenTag` for a category.",
+    "part": "",
+    "shown": [
+     "Components",
+     "Glyphs",
+     "Settings Window"
+    ],
+    "code": "LumenBadge(\"Shipped\", systemImage: \"checkmark.circle.fill\", tone: .success)"
+   },
+   {
+    "names": [
+     "LumenCount"
+    ],
+    "use": "How many things a row or section holds, at its trailing edge.",
+    "instead": "`LumenBadge` when the number needs a word or a warning color.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "LumenListRow(\"Inbox\", systemImage: \"tray\") {\n    LumenCount(12)\n}"
+   },
+   {
+    "names": [
+     "LumenTag"
+    ],
+    "use": "Which category something belongs to, shown as a colored dot and its name.",
+    "instead": "`LumenBadge` for a state such as a warning or success.",
+    "part": "",
+    "shown": [
+     "Components"
+    ],
+    "code": "LumenTag(\"Recipes\", token: .hueOrange)"
+   },
+   {
+    "names": [
+     "LumenPill"
+    ],
+    "use": "A small fact that needs its name, such as a version number or a total of songs.",
+    "instead": "`LumenBadge` for a single word; `LumenPropertyRow` for a line in an inspector.",
+    "part": "",
+    "shown": [
+     "Components",
+     "Glyphs"
+    ],
+    "code": "HStack {\n    LumenPill(label: \"version\", value: \"2.1.0\")\n    LumenPill(label: \"songs\", value: \"48\", style: .metric)\n}"
+   },
+   {
+    "names": [
+     "LumenSymbolBadge"
+    ],
+    "use": "A tiny colored icon that says what kind of thing a row is, such as a file type.",
+    "instead": "`LumenBadge` when the kind should be spelled out.",
+    "part": "",
+    "shown": [
+     "Components"
+    ],
+    "code": "LumenSymbolBadge(systemImage: \"photo\", token: .hueTeal, label: \"Image\")"
+   },
+   {
+    "names": [
+     "LumenSelectableText"
+    ],
+    "use": "Long read-only text, such as a report or transcript, that people select, copy and search.",
+    "instead": "SwiftUI `Text` for short text; `LumenRichTextView` when people edit it.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "private let report = \"Import finished.\\n128 photos added.\\n2 duplicates skipped.\"\n\nLumenSelectableText(report, accessibilityLabel: \"Import report\")\n    .frame(height: 120)"
+   },
+   {
+    "names": [
+     "LumenRichTextView"
+    ],
+    "use": "Text the person writes with bold, italic, underline and lists, such as a note.",
+    "instead": "`LumenSelectableText` to show text that can't be edited.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "@State private var note = AttributedString(\"Bring the tickets.\")\n\nLumenRichTextView(text: $note, showsFormatBar: true)"
+   },
+   {
+    "names": [
+     ".lumenTagTint"
+    ],
+    "use": "Tinting a whole row in the color the person tagged it with.",
+    "instead": "`LumenTag` to name the category in words.",
+    "part": "",
+    "shown": [],
+    "code": "LumenListRow(\"Tax papers\", systemImage: \"doc\")\n    .lumenTagTint(.orange)"
+   },
+   {
+    "names": [
+     ".lumenNumericText"
+    ],
+    "use": "A number that changes on screen and should roll to its new value instead of jumping.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Motion"
+    ],
+    "code": "@State private var plays = 41\n\nButton { plays += 1 } label: {\n    Text(\"\\(plays) plays\")\n        .lumenNumericText(value: plays)\n}"
+   }
+  ]
+ },
+ {
+  "name": "Icons",
+  "intro": "Is it a mark in text or a button, or a colored square that identifies something? Use a symbol for the first and an icon tile for the second. A glyph view draws one glyph at a size you set.",
+  "see": [
+   "LumenSymbolBadge",
+   "LumenToolbarIcon",
+   "LumenAppIcon"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenSymbol"
+    ],
+    "use": "An icon by name, either a system symbol or one of Lumen's own, at the size of the text.",
+    "instead": "`LumenIconTile` for a colored square icon.",
+    "part": "",
+    "shown": [
+     "Glyphs",
+     "Motion",
+     "Menu Bar Panel"
+    ],
+    "code": "HStack {\n    LumenSymbol(\"folder\")\n    Text(\"Documents\")\n}"
+   },
+   {
+    "names": [
+     "LumenIconTile"
+    ],
+    "use": "A solid colored square icon for a section or for an item that has no picture of its own.",
+    "instead": "`LumenSymbol` for a mark in text; `LumenSymbolBadge` for a tiny tinted one in a row.",
+    "part": "",
+    "shown": [
+     "Icon Tiles",
+     "Glyphs",
+     "Popovers",
+     "Split Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "HStack {\n    LumenIconTile(\"music.note\", hue: .huePink)\n    Text(\"Playlists\")\n}"
+   },
+   {
+    "names": [
+     ".lumenIconRole"
+    ],
+    "use": "A tile that heads a section or is a whole button, so that layout tests expect it larger.",
+    "instead": "",
+    "part": "LumenIconTile",
+    "shown": [],
+    "code": "Button {\n    showLibrary()\n} label: {\n    LumenIconTile(\"books.vertical\", hue: .hueBlue, size: 28, label: \"Library\")\n        .lumenIconRole(.control)\n}\n.buttonStyle(.lumenPlain)"
+   },
+   {
+    "names": [
+     "LumenGlyphView"
+    ],
+    "use": "One of Lumen's drawn glyphs, or one your app drew in code, at an exact size.",
+    "instead": "`LumenSymbol` when you have a name and want it to match the text.",
+    "part": "",
+    "shown": [],
+    "code": "LumenGlyphView(.lens, size: 48, label: \"Search\")"
+   },
+   {
+    "names": [
+     ".lumenIconOnlyControl"
+    ],
+    "use": "Your own icon-only button, so that layout tests fail when its click area is too small.",
+    "instead": "`.lumenToolbarIcon` or `.lumenPanelIcon`, which already include this check.",
+    "part": "",
+    "shown": [
+     "Split Workspace Window"
+    ],
+    "code": "Button {\n    addItem()\n} label: {\n    Image(systemName: \"plus\")\n        .frame(width: 24, height: 24)\n        .contentShape(.rect)\n}\n.buttonStyle(.plain)\n.accessibilityLabel(\"Add\")\n.lumenIconOnlyControl(\"Add\")"
+   }
+  ]
+ },
+ {
+  "name": "Charts",
+  "intro": "Ask what you have: amounts per category (bars), amounts in an order where the change matters (lines) or raw measurements whose spread matters (histogram). For more, style Swift Charts.",
+  "see": [
+   "LumenStatsCard",
+   "LumenProgressBar"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenBarChart"
+    ],
+    "use": "Comparing amounts across a few named categories, such as orders per weekday.",
+    "instead": "`LumenHistogram` for raw measurements; `LumenLineChart` to show a trend.",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var orders = [\n    LumenChartDatum(label: \"Mon\", value: 12),\n    LumenChartDatum(label: \"Tue\", value: 18),\n    LumenChartDatum(label: \"Wed\", value: 9)\n]\n\nLumenBarChart(orders)\n    .frame(height: 180)"
+   },
+   {
+    "names": [
+     "LumenLineChart"
+    ],
+    "use": "How an amount changes over evenly spaced, named steps such as months.",
+    "instead": "`LumenBarChart` to compare unrelated categories; Swift Charts for real dates on the axis.",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var photos = [\n    LumenChartDatum(label: \"Jan\", value: 40),\n    LumenChartDatum(label: \"Feb\", value: 65),\n    LumenChartDatum(label: \"Mar\", value: 52)\n]\n\nLumenLineChart(photos)\n    .frame(height: 180)"
+   },
+   {
+    "names": [
+     "LumenHistogram"
+    ],
+    "use": "Seeing how raw measurements, such as song lengths, spread when you haven't counted them.",
+    "instead": "`LumenBarChart` when you already have a count for each group.",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "private let minutes = [2.1, 2.8, 3.0, 3.2, 3.4, 3.5, 4.1, 4.4, 5.9]\n\nLumenHistogram(values: minutes, binCount: 4)\n    .frame(height: 180)"
+   },
+   {
+    "names": [
+     ".lumenChartStyle"
+    ],
+    "use": "A chart you draw with Swift Charts that should have the theme's colors, grid and fonts.",
+    "instead": "`LumenBarChart`, `LumenLineChart` or `LumenHistogram` when one of them fits.",
+    "part": "",
+    "shown": [],
+    "code": "Chart {\n    AreaMark(x: .value(\"Day\", 1), y: .value(\"Steps\", 4200))\n    AreaMark(x: .value(\"Day\", 2), y: .value(\"Steps\", 6100))\n    AreaMark(x: .value(\"Day\", 3), y: .value(\"Steps\", 5300))\n}\n.lumenChartStyle()\n.frame(height: 180)"
+   }
+  ]
+ },
+ {
+  "name": "Code and Logs",
+  "intro": "Is it code to read, lines the app logged, or part of a disassembly? Use a listing or sample, the log console, or the listing-row, string and graph pieces. Syntax colors need the theme registry to include the code pack: `LumenRegistry(packs: [.core, .code])`.",
+  "see": [
+   "LumenConsole",
+   "LumenHexDump",
+   "LumenCodeFontPicker"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenCodeListing"
+    ],
+    "use": "Read-only source code with line numbers and one line marked, such as an excerpt around an error.",
+    "instead": "`LumenCodeSample` for commands; a text view with `LumenLineNumberRuler` for long files.",
+    "part": "",
+    "shown": [
+     "Editor",
+     "Binary Inspector Window"
+    ],
+    "code": "let lines = [\n    [LumenCodeRun(\"func\", LumenToken.Code.keyword), LumenCodeRun(\" total() -> Int {\")],\n    [LumenCodeRun(\"    return\", LumenToken.Code.keyword), LumenCodeRun(\" prices.sum\")],\n    [LumenCodeRun(\"}\")]\n]\n\n// The colors need the code pack in your registry: `LumenRegistry(packs: [.core, .code])`.\nLumenCodeListing(lines, currentLine: 1, firstLineNumber: 12)"
+   },
+   {
+    "names": [
+     "LumenLogConsole"
+    ],
+    "use": "Timestamped messages from your app or its plug-ins that people filter, search and copy.",
+    "instead": "`LumenConsole` for a debugger transcript where people type commands.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "@State private var entries = [\n    LumenLogEntry(date: .now, source: \"sync\", message: \"Uploaded 12 photos\"),\n    LumenLogEntry(date: .now, source: \"sync\", level: .error, message: \"beach.jpg is too large\")\n]\n\nLumenLogConsole(entries, onClear: { entries = [] })"
+   },
+   {
+    "names": [
+     "LumenLogFilterBar"
+    ],
+    "use": "Source, search, level and Clear controls over your own log view, which does the filtering.",
+    "instead": "`LumenLogConsole` when a table of time, source and message will do; it includes this bar.",
+    "part": "",
+    "shown": [
+     "Workspace Window"
+    ],
+    "code": "@State private var source: String?\n@State private var query = \"\"\n@State private var filter = LumenLogFilter.all\n\nVStack(spacing: 0) {\n    LumenLogFilterBar(sources: [\"sync\", \"import\"], source: $source, query: $query,\n                      filter: $filter, onClear: { clearLog() })\n    FilteredLog(source: source, query: query, filter: filter)\n}"
+   },
+   {
+    "names": [
+     "LumenCodeSample"
+    ],
+    "use": "Commands that people read or copy, in help text or a settings pane.",
+    "instead": "`LumenCodeListing` for source code with line numbers and syntax colors.",
+    "part": "",
+    "shown": [
+     "Forms & Controls"
+    ],
+    "code": "LumenCodeSample([\"notes export --format pdf\", \"notes sync\"], prompt: \"$\")"
+   },
+   {
+    "names": [
+     ".lumenCodeFont"
+    ],
+    "use": "Making the code, logs and other monospaced text Lumen draws use the font a person chose.",
+    "instead": "`LumenCodeFontPicker` for the control where they choose it.",
+    "part": "",
+    "shown": [
+     "States & Rows",
+     "Binary Inspector Window"
+    ],
+    "code": "@AppStorage(\"codeFont\") private var font = LumenCodeFont.standard\n\nLumenCodeSample([\"make build\"])\n    .lumenCodeFont(font)"
+   },
+   {
+    "names": [
+     "LumenMinimap"
+    ],
+    "use": "A long document in miniature beside it, to see which part is visible and click or drag to move.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "let lineLengths = [24, 40, 38, 0, 16, 52, 31, 8]\n@State private var viewport = 0.0...0.4\n\nLumenMinimap(lineLengths: lineLengths, viewport: $viewport)\n    .frame(height: 200)"
+   },
+   {
+    "names": [
+     ".lumenListingRow"
+    ],
+    "use": "Rows of a disassembly you lay out, marked as selected, stopped at, patched or tagged.",
+    "instead": "`LumenCodeListing` for plain source; `.lumenRowBackground` for rows of an ordinary list.",
+    "part": "",
+    "shown": [
+     "Editor",
+     "Workspace Window",
+     "Binary Inspector Window"
+    ],
+    "code": "VStack(alignment: .leading, spacing: 0) {\n    Text(\"mov  x0, x19\")\n        .frame(maxWidth: .infinity, alignment: .leading)\n        .lumenListingRow(LumenListingRowState(isSelected: true))\n    HStack {\n        LumenProgramCounterMarker()\n        Text(\"ret\")\n        Spacer()\n    }\n    .lumenListingRow(LumenListingRowState(isProgramCounter: true))\n}\n.font(.body.monospaced())"
+   },
+   {
+    "names": [
+     "LumenProgramCounterMarker"
+    ],
+    "use": "The arrow in the gutter that shows which instruction the debugger is stopped at.",
+    "instead": "",
+    "part": ".lumenListingRow",
+    "shown": [
+     "Editor"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     "LumenBranchLanes"
+    ],
+    "use": "Arrows beside a disassembly that show where each jump goes.",
+    "instead": "",
+    "part": ".lumenListingRow",
+    "shown": [
+     "Editor",
+     "Binary Inspector Window"
+    ],
+    "code": "let code = [\"cbz  x1, done\", \"add  x0, x0, x1\", \"done: ret\"]\nlet states = [LumenListingRowState(), LumenListingRowState(isSelected: true),\n              LumenListingRowState()]\n\nHStack(spacing: 0) {\n    LumenBranchLanes([LumenBranchLane(fromRow: 0, toRow: 2)], rowHeight: 20,\n                     rowCount: code.count, rowStates: states)\n    VStack(spacing: 0) {\n        ForEach(code.indices, id: \\.self) { row in\n            Text(code[row])\n                .frame(maxWidth: .infinity, minHeight: 20, maxHeight: 20, alignment: .leading)\n                .lumenListingRow(states[row], drawsLeadingMarks: false)\n        }\n    }\n}\n.font(.body.monospaced())"
+   },
+   {
+    "names": [
+     "LumenStringLiteral"
+    ],
+    "use": "A quoted string in code, with its escapes and format specifiers in their own colors.",
+    "instead": "`LumenStringRow` for a list of strings with their addresses.",
+    "part": "",
+    "shown": [
+     "Components"
+    ],
+    "code": "// The colors need the code pack in your registry: `LumenRegistry(packs: [.core, .code])`.\nLumenStringLiteral(\"\\\"%d files copied\\\\n\\\"\")"
+   },
+   {
+    "names": [
+     "LumenStringRow"
+    ],
+    "use": "A list of the strings found in a program, each with its address and section.",
+    "instead": "`LumenStringLiteral` for a string inside a line of code.",
+    "part": "",
+    "shown": [
+     "Editor",
+     "Binary Inspector Window"
+    ],
+    "code": "let strings = [\"Could not open %s\\\\n\", \"/usr/share/dict/words\"]\n@State private var selected = 0\n\nVStack(spacing: 2) {\n    ForEach(strings.indices, id: \\.self) { index in\n        LumenStringRow(strings[index], address: 0x1000 + UInt64(index * 32),\n                       section: \"__cstring\", isSelected: index == selected)\n            .onTapGesture { selected = index }\n    }\n}"
+   },
+   {
+    "names": [
+     "LumenGraphNode"
+    ],
+    "use": "One block of a control-flow graph; you place the blocks and draw the lines between them.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Editor",
+     "Binary Inspector Window"
+    ],
+    "code": "LumenGraphNode(\"Block 2\", detail: \"0x1000–0x101c\", count: 8, state: .selected)\n    .frame(width: 170, height: 62)"
+   },
+   {
+    "names": [
+     "LumenGraphEdgeBadge"
+    ],
+    "use": "The T or F on a line between two blocks, to show which way a branch goes.",
+    "instead": "",
+    "part": "LumenGraphNode",
+    "shown": [
+     "Editor",
+     "Binary Inspector Window"
+    ],
+    "code": "@State private var isSelected = false\n\nLumenGraphEdgeBadge(.taken, isSelected: isSelected, onSelect: { isSelected.toggle() })"
+   }
+  ]
+ },
+ {
+  "name": "Debugging",
+  "intro": "What is the person looking at in the stopped program? Use the call stack list, the variable tree, the watch list, the breakpoint row, the register grid or the hex dump. For commands, use the console when people type anything, or the command field for one action with fixed inputs.",
+  "see": [
+   "LumenLogConsole",
+   ".lumenListingRow",
+   "LumenProgramCounterMarker"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenStackFrameList"
+    ],
+    "use": "The calls that led to where the program stopped, so people can pick a frame to inspect.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Debugger"
+    ],
+    "code": "let frames = [\n    LumenStackFrame(index: 0, function: \"total(_:)\", address: 0x1f50, location: \"Cart.swift:42\"),\n    LumenStackFrame(index: 1, function: \"start\", address: 0x2a10, isSystem: true)\n]\n@State private var selection: Int? = 0\n\nScrollView {\n    LumenStackFrameList(frames, selection: $selection)\n}"
+   },
+   {
+    "names": [
+     "LumenVariableTree"
+    ],
+    "use": "The variables of the selected frame, in groups, with values that open to show their members.",
+    "instead": "`LumenWatchList` for expressions people type; `LumenRegisterGrid` for CPU registers.",
+    "part": "",
+    "shown": [
+     "Debugger"
+    ],
+    "code": "let locals = [\n    LumenVariable(id: \"order\", name: \"order\", type: \"Order\", value: \"2 items\",\n                  disclosure: .expanded),\n    LumenVariable(id: \"order.total\", depth: 1, name: \"total\", type: \"Int\", value: \"42\",\n                  changed: true)\n]\n\nScrollView {\n    LumenVariableTree([LumenVariableSection(\"Locals\", variables: locals)],\n                      onToggle: { toggle($0) })\n}"
+   },
+   {
+    "names": [
+     "LumenVariableRow"
+    ],
+    "use": "One variable in a list you lay out yourself.",
+    "instead": "`LumenVariableTree` for groups of variables with their types lined up.",
+    "part": "",
+    "shown": [
+     "Debugger"
+    ],
+    "code": "LumenVariableRow(LumenVariable(id: \"count\", name: \"count\", type: \"Int\", value: \"42\"))"
+   },
+   {
+    "names": [
+     "LumenConsole"
+    ],
+    "use": "A debugger's transcript, with a line at the bottom for typing commands, or read-only without one.",
+    "instead": "`LumenLogConsole` for log messages to filter; `LumenCommandField` for one fixed action.",
+    "part": "",
+    "shown": [
+     "Debugger"
+    ],
+    "code": "@State private var lines = [LumenConsoleLine(.stop, \"Stopped at breakpoint 1\")]\n@State private var input = \"\"\n\nLumenConsole(lines: lines, input: $input) { command in\n    lines.append(LumenConsoleLine(.command, command))\n}"
+   },
+   {
+    "names": [
+     "LumenBreakpointRow"
+    ],
+    "use": "A list of saved breakpoints that people turn on and off, edit and delete.",
+    "instead": "`LumenBreakpointMarker` for only the on/off arrow, in a row of your own.",
+    "part": "",
+    "shown": [
+     "Debugger"
+    ],
+    "code": "@State private var isEnabled = true\n\nLumenBreakpointRow(isEnabled: $isEnabled, locator: \"total(_:)\", scope: \"Cart.swift:42\",\n                   status: isEnabled ? \"Armed\" : \"Off\",\n                   tone: isEnabled ? .statusSuccess : .fgTertiary, hits: 3,\n                   onDelete: { deleteBreakpoint() })"
+   },
+   {
+    "names": [
+     "LumenBreakpointMarker"
+    ],
+    "use": "Turning one breakpoint on or off from a gutter or a row you lay out.",
+    "instead": "`LumenBreakpointRow` for a list of breakpoints with their state and hit counts.",
+    "part": "",
+    "shown": [
+     "Components",
+     "Debugger"
+    ],
+    "code": "@State private var isOn = true\n\nLumenBreakpointMarker(isOn: $isOn, label: \"Cart.swift line 42\")"
+   },
+   {
+    "names": [
+     "LumenWatchList"
+    ],
+    "use": "Expressions people add and keep, with an Evaluate button for their values at this stop.",
+    "instead": "`LumenVariableTree` for the variables the frame already has.",
+    "part": "",
+    "shown": [
+     "Debugger"
+    ],
+    "code": "@State private var watches = [LumenWatch(id: \"w1\", expression: \"items.count\", value: \"2\")]\n@State private var newExpression = \"\"\n\nLumenWatchList(watches, newExpression: $newExpression, onEvaluate: { evaluate() },\n               onAdd: { watches.append(LumenWatch(id: UUID().uuidString, expression: $0)) },\n               onRemove: { id in watches.removeAll { $0.id == id } })"
+   },
+   {
+    "names": [
+     "LumenCommandField"
+    ],
+    "use": "One debugger action with fixed inputs, such as evaluating an expression or writing memory.",
+    "instead": "`LumenConsole` when people may type any command.",
+    "part": "",
+    "shown": [
+     "Debugger"
+    ],
+    "code": "@State private var expression = \"items.count\"\n\nVStack(alignment: .leading) {\n    LumenCommandField(\"expr\",\n                      parts: [LumenCommandPart($expression, prompt: \"Expression\")],\n                      actionTitle: \"Evaluate\", onRun: { evaluate() })\n    LumenEvaluationResult(\"2\", type: \"Int\")\n}"
+   },
+   {
+    "names": [
+     "LumenEvaluationResult"
+    ],
+    "use": "The value and type an expression came to, or why it failed, under the field that ran it.",
+    "instead": "",
+    "part": "LumenCommandField",
+    "shown": [
+     "Debugger"
+    ],
+    "code": ""
+   },
+   {
+    "names": [
+     "LumenRegisterGrid"
+    ],
+    "use": "CPU registers, with the ones that changed since the last stop marked.",
+    "instead": "`LumenVariableTree` for named variables in the source.",
+    "part": "",
+    "shown": [
+     "Debugger"
+    ],
+    "code": "let registers = [\n    LumenRegister(\"x0\", value: \"0x0000000000000001\", changed: true),\n    LumenRegister(\"sp\", value: \"0x000000016fdff280\", role: \"stack\")\n]\n\nLumenRegisterGrid(registers, onSelect: { edit($0) })"
+   },
+   {
+    "names": [
+     "LumenHexDump"
+    ],
+    "use": "Raw memory or file bytes with addresses and ASCII, where people select a range.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Debugger",
+     "Binary Inspector Window"
+    ],
+    "code": "let bytes = Array(\"Hello, world!\".utf8)\n@State private var selection: Range<Int>?\n\nScrollView {\n    LumenHexDump(bytes, baseAddress: 0x1000, selection: $selection)\n}"
+   }
+  ]
+ },
+ {
+  "name": "Comparing Versions",
+  "intro": "Are people reading two versions, looking back through history, or saving a new one? Use the comparison header and change stepper around your own diff, the history row, or the commit composer. The ref pill and avatar show a branch or a person outside a history row.",
+  "see": [
+   "LumenChecklistTree",
+   "LumenMinimap"
+  ],
+  "entries": [
+   {
+    "names": [
+     "LumenComparisonHeader"
+    ],
+    "use": "Naming the two versions above a side-by-side comparison, with a menu to pick another one.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var other = \"Yesterday\"\n\nLumenComparisonHeader(\n    leading: LumenComparisonSide(\"Current Version\", tone: .hueBlue),\n    trailing: LumenComparisonSide(other, tone: .hueOrange, choices: [\n        LumenBarAction(\"Yesterday\") { other = \"Yesterday\" },\n        LumenBarAction(\"Last Week\") { other = \"Last Week\" }\n    ]))"
+   },
+   {
+    "names": [
+     "LumenDiffNavigator"
+    ],
+    "use": "Going from one change to the next in a comparison, and ignoring whitespace differences.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var change = 1\n@State private var ignoresWhitespace = false\n\nLumenDiffNavigator(status: \"\\(change) of 5\", ignoresWhitespace: $ignoresWhitespace,\n                   onPrevious: { change = max(1, change - 1) },\n                   onNext: { change = min(5, change + 1) })"
+   },
+   {
+    "names": [
+     "LumenHistoryRow"
+    ],
+    "use": "Showing a history of commits, each with its message, hash, branches, time and author.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var selected = \"4be21c0\"\n\nVStack(spacing: 0) {\n    LumenHistoryRow(message: \"Add shipping notes\", hash: \"4be21c0\",\n                    refs: [(\"main\", .branch)], time: \"2 h\", author: \"Robin\",\n                    isFirst: true, isSelected: selected == \"4be21c0\")\n        .onTapGesture { selected = \"4be21c0\" }\n    LumenHistoryRow(message: \"Start the order list\", hash: \"91d07aa\", time: \"1 d\",\n                    author: \"Sam\", isLast: true, isSelected: selected == \"91d07aa\")\n        .onTapGesture { selected = \"91d07aa\" }\n}"
+   },
+   {
+    "names": [
+     "LumenCommitComposer"
+    ],
+    "use": "Writing a commit message, choosing to amend, and committing with a button or Command-Return.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "@State private var message = \"\"\n@State private var amends = false\n\nLumenCommitComposer(message: $message, amends: $amends, author: \"Robin\",\n                    onCommit: { commit(message, amending: amends) })"
+   },
+   {
+    "names": [
+     "LumenRefPill"
+    ],
+    "use": "A branch, tag or HEAD named outside a history row, such as in a header or inspector.",
+    "instead": "`LumenHistoryRow` for the refs of a commit in a list; it draws the pills itself.",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "HStack {\n    LumenRefPill(\"main\", kind: .branch)\n    LumenRefPill(\"v1.2\", kind: .tag)\n}"
+   },
+   {
+    "names": [
+     "LumenAvatar"
+    ],
+    "use": "Showing who wrote something when you have only their name, with the same color every time.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Data & Git"
+    ],
+    "code": "LumenAvatar(\"Robin\", size: 22)"
+   }
+  ]
+ },
+ {
+  "name": "Themes",
+  "intro": "First give each window a root: the palette root if your app has themes, the plain root if it only needs an accent and light or dark. Then ask what should differ: color, size or row spacing, or whether people pick a theme themselves (the gallery and the editor).",
+  "see": [
+   "LumenAppearanceSettings",
+   ".lumenRaisedGround"
+  ],
+  "entries": [
+   {
+    "names": [
+     ".lumenPaletteRoot"
+    ],
+    "use": "The root of every window in an app with themes, so that all views in it use the theme's colors.",
+    "instead": "`.lumenRoot` when you only want an accent color and light or dark.",
+    "part": "",
+    "shown": [
+     "Themes",
+     "Workspace Window",
+     "Settings Window",
+     "Welcome Window"
+    ],
+    "code": "LibraryContent()\n    .lumenPaletteRoot()"
+   },
+   {
+    "names": [
+     ".lumen"
+    ],
+    "use": "Coloring your own text and backgrounds with the theme's colors, named by what they are for.",
+    "instead": "`@Environment(\\.lumenPalette)` under a root tint, a surface or a theme store of the window's own.",
+    "part": "",
+    "shown": [
+     "Browse",
+     "Data & Git",
+     "Conformance"
+    ],
+    "code": "Text(\"Last synced today\")\n    .foregroundStyle(.lumen(.fgSecondary))\n    .padding()\n    .background(.lumen(.bgCanvas))"
+   },
+   {
+    "names": [
+     ".lumenRoot"
+    ],
+    "use": "A small app that wants Lumen's components in its own accent color, without a theme store.",
+    "instead": "`.lumenPaletteRoot` when the app has a theme store or lets people choose themes.",
+    "part": "",
+    "shown": [],
+    "code": "LibraryContent()\n    .lumenRoot(tint: LumenColor(hex: \"#0A7D8C\"), appearance: .system)"
+   },
+   {
+    "names": [
+     "LumenThemeGallery"
+    ],
+    "use": "A settings page where people choose, import and customize themes.",
+    "instead": "`LumenAppearanceSettings` for a whole appearance page; `LumenThemeCard` for your own grid.",
+    "part": "",
+    "shown": [
+     "Themes"
+    ],
+    "code": "ScrollView {\n    LumenThemeGallery()\n        .padding()\n}"
+   },
+   {
+    "names": [
+     ".lumenDensityRoot"
+    ],
+    "use": "Rows that follow the compact, regular or comfortable spacing the person chose in settings.",
+    "instead": "`.lumenEnvironmentDensityRoot` for a window with a theme store of its own.",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "Settings Window"
+    ],
+    "code": "LibraryContent()\n    .lumenPaletteRoot()\n    .lumenDensityRoot()"
+   },
+   {
+    "names": [
+     ".lumenTextScale"
+    ],
+    "use": "A text size setting in your app, from 0.9 to 1.3, that resizes Lumen's components in a window.",
+    "instead": "`.lumenMetrics` when you set the fonts and sizes yourself; it overrides this.",
+    "part": "",
+    "shown": [
+     "Workspace Window",
+     "Settings Window"
+    ],
+    "code": "@AppStorage(\"textScale\") private var textScale = 1.0\n\nLibraryContent()\n    .lumenTextScale(textScale)\n    .lumenPaletteRoot()"
+   },
+   {
+    "names": [
+     ".lumenMetrics"
+    ],
+    "use": "Your app's own corner radii, spacing, row heights or fonts in place of Lumen's.",
+    "instead": "`.lumenTextScale` when only the size should change with a setting.",
+    "part": "",
+    "shown": [
+     "Motion"
+    ],
+    "code": "private var metrics: LumenMetrics {\n    var metrics = LumenMetrics.standard\n    metrics.radius = .uniform(4)\n    return metrics\n}\n\nLibraryContent()\n    .lumenMetrics(metrics)\n    .lumenPaletteRoot()"
+   },
+   {
+    "names": [
+     ".lumenSurface"
+    ],
+    "use": "A code editor or document canvas that people can give a different theme from the window.",
+    "instead": "`.lumenPaletteRoot` for a whole window.",
+    "part": "",
+    "shown": [],
+    "code": "// Your pack lists the surface: `LumenPack(id: \"notes\", surfaces: [LumenSurface(\"editor\")])`.\n// Inside, color with `@Environment(\\.lumenPalette)`; `.lumen(_:)` reads the window's theme.\nEditorContent()\n    .lumenSurface(LumenSurface(\"editor\"), ownsEveryColor: true)"
+   },
+   {
+    "names": [
+     ".lumenEnvironmentDensityRoot"
+    ],
+    "use": "The row spacing choice in a window that has its own theme store.",
+    "instead": "`.lumenDensityRoot` for windows that use the app's shared store.",
+    "part": "",
+    "shown": [],
+    "code": "var documentStore = LumenThemeStore.active\n\nLibraryContent()\n    .lumenEnvironmentDensityRoot()\n    .lumenPaletteRoot(store: documentStore)"
+   },
+   {
+    "names": [
+     "LumenThemeEditor"
+    ],
+    "use": "Letting people change a theme's colors and save the result as a theme of their own.",
+    "instead": "`LumenThemeGallery` for choosing a theme; it already opens this editor.",
+    "part": "",
+    "shown": [
+     "Themes"
+    ],
+    "code": "@State private var isEditing = false\n\nButton(\"Customize Theme…\") { isEditing = true }\n    .sheet(isPresented: $isEditing) {\n        LumenThemeEditor(basedOn: LumenThemes.standard)\n    }"
+   },
+   {
+    "names": [
+     ".lumenThemeEditorInspectorWidth"
+    ],
+    "use": "Another width for the editor's column of findings, when the automatic one doesn't suit.",
+    "instead": "",
+    "part": "LumenThemeEditor",
+    "shown": [],
+    "code": "LumenThemeEditor(basedOn: LumenThemes.standard)\n    .lumenThemeEditorInspectorWidth(min: 240, ideal: 300, max: 420)"
+   },
+   {
+    "names": [
+     "LumenThemeCard"
+    ],
+    "use": "A theme picker that you lay out yourself, with one selectable card for each theme.",
+    "instead": "`LumenThemeGallery` for a complete picker with import and customizing.",
+    "part": "",
+    "shown": [
+     "Themes"
+    ],
+    "code": "@State private var chosenID = LumenThemes.standard.id\n\nHStack(alignment: .top) {\n    ForEach([LumenThemes.standard, LumenThemes.midnight]) { theme in\n        LumenThemeCard(theme: theme, registry: .core,\n                       appearance: LumenAppearance(isDark: theme.id == LumenThemes.midnightID),\n                       isSelected: theme.id == chosenID) { chosenID = theme.id }\n            .frame(width: 220)\n    }\n}"
+   },
+   {
+    "names": [
+     "LumenThemeMiniature"
+    ],
+    "use": "A small picture of what a theme looks like, inside a menu, list or card of your own.",
+    "instead": "`LumenThemeCard` when people click it to choose the theme.",
+    "part": "",
+    "shown": [
+     "Themes"
+    ],
+    "code": "LumenThemeMiniature(theme: LumenThemes.midnight, registry: .core,\n                    appearance: LumenAppearance(isDark: true))\n    .frame(width: 200)"
+   },
+   {
+    "names": [
+     "LumenShowcase"
+    ],
+    "use": "Checking how your theme and metrics look on a sample window while you design them.",
+    "instead": "`LumenThemeMiniature` for a small picture of one theme.",
+    "part": "",
+    "shown": [
+     "Overview",
+     "Themes"
+    ],
+    "code": "LumenShowcase()\n    .frame(width: 620, height: 360)\n    .lumenPaletteRoot(windowChrome: false)"
+   }
+  ]
+ },
+ {
+  "name": "Depth and Motion",
+  "intro": "Ask what the view should seem to do. Group content on the page: a card. Float over the window: elevation. Draw the eye to one mark: glow. Change or appear: animation and transition. The other members are finishing touches: a window tint, backlit icon tiles and raised colors in dark mode.",
+  "see": [
+   "LumenIconTile",
+   "LumenModeSwitcher",
+   "LumenSidebarSwitcher"
+  ],
+  "entries": [
+   {
+    "names": [
+     ".lumenCard"
+    ],
+    "use": "Setting related content apart from the page in a filled box with a thin border.",
+    "instead": "`.lumenElevation` for something that floats; `LumenSettingsCard` for rows with lines between.",
+    "part": "",
+    "shown": [
+     "States & Rows",
+     "Debugger",
+     "Editor",
+     "Conformance"
+    ],
+    "code": "VStack(alignment: .leading) {\n    Text(\"Order 1042\").font(.headline)\n    Text(\"3 items, ready to ship\")\n}\n.lumenCard()"
+   },
+   {
+    "names": [
+     ".lumenAnimation"
+    ],
+    "use": "Animating what changes when a value changes, with the timing Lumen uses for that kind of thing.",
+    "instead": "`LumenMotion` when an action such as scrolling must run inside an animation.",
+    "part": "",
+    "shown": [
+     "Motion"
+    ],
+    "code": "@State private var isPlaying = false\n\nButton(isPlaying ? \"Pause\" : \"Play\") { isPlaying.toggle() }\n    .opacity(isPlaying ? 1 : 0.6)\n    .lumenAnimation(.control, value: isPlaying)"
+   },
+   {
+    "names": [
+     ".lumenTransition"
+    ],
+    "use": "How a panel, notice or detail enters and leaves when it is added to or removed from a view.",
+    "instead": "`.lumenAnimation` for a view that stays and only changes; a transition needs it too.",
+    "part": "",
+    "shown": [
+     "Motion"
+    ],
+    "code": "@State private var showsDetails = false\n\nVStack {\n    Button(\"Details\") { showsDetails.toggle() }\n    if showsDetails {\n        Text(\"Taken in June, 4 MB\")\n            .lumenTransition(.disclosure)\n    }\n}\n.lumenAnimation(.disclosure, value: showsDetails)"
+   },
+   {
+    "names": [
+     ".lumenElevation"
+    ],
+    "use": "A shadow under a menu or popover that you draw yourself, so it floats over the window.",
+    "instead": "`.lumenCard` for content that is part of the page.",
+    "part": "",
+    "shown": [
+     "States & Rows"
+    ],
+    "code": "Text(\"2 uploads left\")\n    .padding()\n    .background(.lumen(.panelGroup), in: RoundedRectangle(cornerRadius: 10))\n    .lumenElevation(.popover)"
+   },
+   {
+    "names": [
+     ".lumenRaisedGround"
+    ],
+    "use": "A card or popover you draw yourself, so that progress tracks and inset fields show up in dark mode.",
+    "instead": "`.lumenCard` when a plain card will do; it already does this.",
+    "part": "",
+    "shown": [],
+    "code": "LumenProgressBar(0.6)\n    .padding()\n    .lumenRaisedGround()\n    .background(.lumen(.panelGroup))"
+   },
+   {
+    "names": [
+     ".lumenAmbientWash"
+    ],
+    "use": "A faint tint of the accent color across a whole window that you build yourself.",
+    "instead": "",
+    "part": "",
+    "shown": [
+     "Binary Inspector Window"
+    ],
+    "code": "LibraryContent()\n    .lumenAmbientWash(.rising)"
+   },
+   {
+    "names": [
+     ".lumenGlow"
+    ],
+    "use": "A soft colored light behind one important mark, such as a large icon or a selected node.",
+    "instead": "`.lumenElevation` for the shadow of a floating surface.",
+    "part": "",
+    "shown": [
+     "Welcome Window",
+     "Editor"
+    ],
+    "code": "LumenIconTile(\"music.note\", hue: .huePink, size: 64)\n    .lumenGlow(.hero, color: .lumen(.huePink))\n    .padding(32)"
+   },
+   {
+    "names": [
+     ".lumenTileBacklight"
+    ],
+    "use": "A row of icon tiles of your own that casts each tile's color softly onto the surface below.",
+    "instead": "`LumenModeSwitcher` when the tiles switch modes; it is backlit already.",
+    "part": "",
+    "shown": [],
+    "code": "HStack {\n    LumenIconTile(\"photo\", hue: .hueBlue, size: 28, label: \"Photos\")\n    LumenIconTile(\"film\", hue: .hueViolet, size: 28, label: \"Videos\")\n}\n.padding(12)\n.lumenTileBacklight()"
+   },
+   {
+    "names": [
+     ".lumenBacklightContainer"
+    ],
+    "use": "A backlit strip of your own, so that Lumen's layout checks fail if the light spills past its edge.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "HStack {\n    LumenIconTile(\"tray\", hue: .hueOrange, size: 28, label: \"Inbox\")\n    LumenIconTile(\"archivebox\", hue: .hueTeal, size: 28, label: \"Archive\")\n}\n.padding(12)\n.lumenTileBacklight()\n.lumenBacklightContainer(\"Mailbox strip\")"
+   },
+   {
+    "names": [
+     ".lumenBacklightExtent"
+    ],
+    "use": "A glow shape you draw yourself, so that layout checks can see how far its light reaches.",
+    "instead": "",
+    "part": ".lumenBacklightContainer",
+    "shown": [],
+    "code": "Ellipse()\n    .fill(.lumen(.hueBlue).opacity(0.3))\n    .frame(width: 60, height: 20)\n    .lumenBacklightExtent(blur: 6)\n    .blur(radius: 6)\n    .frame(width: 120, height: 60)\n    .lumenBacklightContainer(\"Player strip\")"
+   }
+  ]
+ },
+ {
+  "name": "Layout Rules",
+  "intro": "Ask what must not happen to the text. To let it take more lines, use the wrapping modifier. To have layout checks watch a label, column or box, or skip fixed-size text, use those that only report. Use the offscreen modifier when you draw views into images yourself.",
+  "see": [],
+  "entries": [
+   {
+    "names": [
+     ".lumenWrapsWithoutTruncating"
+    ],
+    "use": "A sentence or message that should take as many lines as it needs, also in a narrow split view.",
+    "instead": "`.lumenNeverTruncates` for a label that has to stay on one line.",
+    "part": "",
+    "shown": [
+     "Menus",
+     "Data & Git",
+     "Scale",
+     "Wizard Window"
+    ],
+    "code": "Text(\"These photos are still uploading. Keep the app open until they finish.\")\n    .lumenWrapsWithoutTruncating()"
+   },
+   {
+    "names": [
+     ".lumenNeverTruncates"
+    ],
+    "use": "A one-line title or button label that must never be cut off, so that Lumen's layout checks report it.",
+    "instead": "`.lumenWrapsWithoutTruncating` to keep text from being cut off; this one only reports it.",
+    "part": "",
+    "shown": [
+     "Menu Bar Panel",
+     "Binary Inspector Window"
+    ],
+    "code": "Text(\"Recently Deleted\")\n    .font(.headline)\n    .lineLimit(1)\n    .lumenNeverTruncates(\"Recently Deleted\")"
+   },
+   {
+    "names": [
+     ".lumenFixedContainer"
+    ],
+    "use": "A card or tile with a fixed height, so that layout checks report content that doesn't fit.",
+    "instead": "`.lumenNeverTruncates` for one label; `.lumenColumnContent` for width. Not for scroll views.",
+    "part": "",
+    "shown": [],
+    "code": "VStack(alignment: .leading) {\n    Text(\"Weekend Mix\").font(.headline)\n    Text(\"18 songs\")\n}\n.lumenFixedContainer(\"Playlist card\")\n.frame(width: 200, height: 80)"
+   },
+   {
+    "names": [
+     ".lumenReportsVisibleText"
+    ],
+    "use": "A column of shortened names, so that layout checks report two different names that look the same.",
+    "instead": "`.lumenNeverTruncates` for a label that must not be shortened at all.",
+    "part": "",
+    "shown": [],
+    "code": "let name = \"Holiday photos from the coast, part 2.zip\"\n\nText(name)\n    .font(.system(size: 12))\n    .lineLimit(1)\n    .truncationMode(.middle)\n    .lumenReportsVisibleText(name, column: \"Files.Name\", font: .systemFont(ofSize: 12),\n                             truncation: .middle)"
+   },
+   {
+    "names": [
+     ".lumenFixedTextSize"
+    ],
+    "use": "Text that stays one size at every text size on purpose, so that the text size check skips it.",
+    "instead": "",
+    "part": "",
+    "shown": [],
+    "code": "Text(\"A4\")\n    .font(.system(size: 9))\n    .lumenFixedTextSize()"
+   },
+   {
+    "names": [
+     ".lumenRendersOffscreen"
+    ],
+    "use": "Your own image tests with `ImageRenderer`, which can't draw scroll views, fields or menus.",
+    "instead": "`LumenSnapshot` in `LumenConformance` when Lumen renders the image for you; it already sets this.",
+    "part": "",
+    "shown": [],
+    "code": "@State private var query = \"\"\n\nLumenFilterField(text: $query, prompt: \"Filter notes\")\n    .lumenRendersOffscreen()"
+   }
+  ]
+ }
+]

@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "glyphs": [
+    { "id": "demo.ring", "title": "Ring", "family": "Catalog (manifest)", "symbol": "demo.ring", "fillSymbol": "demo.ring.fill" },
+    { "id": "demo.bars", "title": "Bars", "family": "Catalog (manifest)", "symbol": "demo.bars", "fillSymbol": "demo.bars.fill" },
+    { "id": "demo.kite", "title": "Kite", "family": "Catalog (manifest)", "symbol": "demo.kite", "fillSymbol": "demo.kite.fill" }
+  ]
+}
