@@ -1143,7 +1143,7 @@ final class LumenGoldenTests: XCTestCase {
 
     func testDataViews() {
         let notice = LumenNotice(source: "Extension: GitHub", title: "GitHub repository detected",
-                                 message: "Connect jdotc1/LumenUI to show issues and pull requests?", systemImage: "arrow.triangle.branch",
+                                 message: "Connect jdotc1/Lumen to show issues and pull requests?", systemImage: "arrow.triangle.branch",
                                  primary: LumenBarAction("Connect") {}, secondary: LumenBarAction("Not Now") {})
         check(TypeScaledFixture { scaled in
             HStack(alignment: .top, spacing: scaled ? 14 : 16) {

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The version of the linked LumenUI library, updated by the release script.
 public enum LumenLibrary {
-    public static let version = "2.1.1"
+    public static let version = "2.1.2"
 }
 
 /// One named credit line in the About panel; `url` makes the name a clickable link.
@@ -23,7 +23,7 @@ public enum LumenAboutPanel {
     public static func options(
         bundle: Bundle = .main,
         copyrightHolder: String = "Lumen contributors",
-        profileURL: URL = URL(string: "https://github.com/jdotc1/LumenUI")!,
+        profileURL: URL = URL(string: "https://github.com/jdotc1/Lumen")!,
         credits: String? = nil
     ) -> [NSApplication.AboutPanelOptionKey: Any] {
         options(bundle: bundle, copyrightHolder: copyrightHolder, profileURL: profileURL,
@@ -35,7 +35,7 @@ public enum LumenAboutPanel {
     public static func options(
         bundle: Bundle = .main,
         copyrightHolder: String = "Lumen contributors",
-        profileURL: URL = URL(string: "https://github.com/jdotc1/LumenUI")!,
+        profileURL: URL = URL(string: "https://github.com/jdotc1/Lumen")!,
         credits: [LumenAboutCredit],
         creditsHeading: String? = nil
     ) -> [NSApplication.AboutPanelOptionKey: Any] {
@@ -51,7 +51,7 @@ public enum LumenAboutPanel {
         creditLinks: [LumenAboutCredit],
         creditsHeading: String?
     ) -> [NSApplication.AboutPanelOptionKey: Any] {
-        let linkText = "github.com/jdotc1/LumenUI"
+        let linkText = "github.com/jdotc1/Lumen"
         // Each line carries its own optional link, so link ranges follow the text exactly
         // whatever the credit names or localized lines contain.
         var lines: [(text: String, link: URL?)] = [
@@ -105,7 +105,7 @@ public enum LumenAboutPanel {
     public static func show(
         bundle: Bundle = .main,
         copyrightHolder: String = "Lumen contributors",
-        profileURL: URL = URL(string: "https://github.com/jdotc1/LumenUI")!,
+        profileURL: URL = URL(string: "https://github.com/jdotc1/Lumen")!,
         credits: String? = nil
     ) {
         NSApp.orderFrontStandardAboutPanel(options: options(
@@ -117,7 +117,7 @@ public enum LumenAboutPanel {
     public static func show(
         bundle: Bundle = .main,
         copyrightHolder: String = "Lumen contributors",
-        profileURL: URL = URL(string: "https://github.com/jdotc1/LumenUI")!,
+        profileURL: URL = URL(string: "https://github.com/jdotc1/Lumen")!,
         credits: [LumenAboutCredit],
         creditsHeading: String? = nil
     ) {
@@ -145,7 +145,7 @@ public struct LumenAboutCommands: Commands {
     public init(
         bundle: Bundle = .main,
         copyrightHolder: String = "Lumen contributors",
-        profileURL: URL = URL(string: "https://github.com/jdotc1/LumenUI")!,
+        profileURL: URL = URL(string: "https://github.com/jdotc1/Lumen")!,
         credits: String? = nil
     ) {
         self.bundle = bundle
@@ -160,7 +160,7 @@ public struct LumenAboutCommands: Commands {
     public init(
         bundle: Bundle = .main,
         copyrightHolder: String = "Lumen contributors",
-        profileURL: URL = URL(string: "https://github.com/jdotc1/LumenUI")!,
+        profileURL: URL = URL(string: "https://github.com/jdotc1/Lumen")!,
         credits: [LumenAboutCredit],
         creditsHeading: String? = nil
     ) {

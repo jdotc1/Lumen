@@ -11,6 +11,12 @@ the people moving an app's pin:
 
 Apps pin exact commits; each release names its commit and tag.
 
+## 2.1.2 (2026-12-31)
+
+### Fixed
+- The standard About panel's link goes to https://github.com/jdotc1/Lumen. Before, an app that set no `profileURL:` of its
+  own linked to a page that no longer exists.
+
 ## 2.1.1 (2026-12-31)
 
 ### Added

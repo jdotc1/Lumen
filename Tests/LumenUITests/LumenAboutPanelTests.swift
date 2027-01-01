@@ -30,10 +30,10 @@ final class LumenAboutPanelTests: XCTestCase {
         let year = Calendar(identifier: .gregorian).component(.year, from: Date())
         XCTAssertEqual(options[.init(rawValue: "Copyright")] as? String, "© \(year) Test Owner")
         let text = try XCTUnwrap(options[.credits] as? NSAttributedString)
-        XCTAssertEqual(text.string, "github.com/jdotc1/LumenUI\nBuilt with Lumen \(LumenLibrary.version)\nCommit abcdef1\nThanks to the team\nAnd contributors")
+        XCTAssertEqual(text.string, "github.com/jdotc1/Lumen\nBuilt with Lumen \(LumenLibrary.version)\nCommit abcdef1\nThanks to the team\nAnd contributors")
         var range = NSRange()
         XCTAssertEqual(text.attribute(.link, at: 0, effectiveRange: &range) as? URL, url)
-        XCTAssertEqual(range, NSRange(location: 0, length: "github.com/jdotc1/LumenUI".utf16.count))
+        XCTAssertEqual(range, NSRange(location: 0, length: "github.com/jdotc1/Lumen".utf16.count))
         XCTAssertNil(text.attribute(.link, at: text.length - 1, effectiveRange: nil))
         text.enumerateAttributes(in: NSRange(location: 0, length: text.length)) { attributes, _, _ in
             XCTAssertEqual(attributes[.font] as? NSFont, NSFont.systemFont(ofSize: NSFont.smallSystemFontSize))
@@ -50,16 +50,16 @@ final class LumenAboutPanelTests: XCTestCase {
         let year = Calendar(identifier: .gregorian).component(.year, from: Date())
         XCTAssertEqual(options[.init(rawValue: "Copyright")] as? String, "© \(year) Lumen contributors")
         let text = try XCTUnwrap(options[.credits] as? NSAttributedString)
-        XCTAssertEqual(text.string, "github.com/jdotc1/LumenUI\nBuilt with Lumen \(LumenLibrary.version)")
+        XCTAssertEqual(text.string, "github.com/jdotc1/Lumen\nBuilt with Lumen \(LumenLibrary.version)")
         XCTAssertEqual(text.attribute(.link, at: 0, effectiveRange: nil) as? URL,
-                       URL(string: "https://github.com/jdotc1/LumenUI"))
+                       URL(string: "https://github.com/jdotc1/Lumen"))
     }
 
     func testEmptyCommitAndCreditsAreOmitted() throws {
         let options = LumenAboutPanel.options(bundle: try bundle(["LumenGitCommit": " \n"]), credits: "")
         XCTAssertEqual(options[.applicationName] as? String, ProcessInfo.processInfo.processName)
         let text = try XCTUnwrap(options[.credits] as? NSAttributedString)
-        XCTAssertEqual(text.string, "github.com/jdotc1/LumenUI\nBuilt with Lumen \(LumenLibrary.version)")
+        XCTAssertEqual(text.string, "github.com/jdotc1/Lumen\nBuilt with Lumen \(LumenLibrary.version)")
     }
 
     func testCreditLinksAreClickablePerName() throws {
@@ -74,7 +74,7 @@ final class LumenAboutPanelTests: XCTestCase {
             creditsHeading: "Acknowledgements")
         let text = try XCTUnwrap(options[.credits] as? NSAttributedString)
         XCTAssertEqual(text.string,
-                       "github.com/jdotc1/LumenUI\nBuilt with Lumen \(LumenLibrary.version)\n\nAcknowledgements\nAlpha\nPlain\nBeta\nTwo")
+                       "github.com/jdotc1/Lumen\nBuilt with Lumen \(LumenLibrary.version)\n\nAcknowledgements\nAlpha\nPlain\nBeta\nTwo")
         func link(_ word: String) -> (URL?, NSRange) {
             let r = (text.string as NSString).range(of: word, options: .backwards)
             var effective = NSRange()
@@ -88,7 +88,7 @@ final class LumenAboutPanelTests: XCTestCase {
         XCTAssertEqual(link("Beta").0, b)
         XCTAssertEqual(link("Beta").1, (text.string as NSString).range(of: "Beta\nTwo"))
         XCTAssertNil(link("Acknowledgements").0)
-        XCTAssertEqual(link("github.com/jdotc1/LumenUI").0, URL(string: "https://github.com/jdotc1/LumenUI"))
+        XCTAssertEqual(link("github.com/jdotc1/Lumen").0, URL(string: "https://github.com/jdotc1/Lumen"))
         text.enumerateAttributes(in: NSRange(location: 0, length: text.length)) { attributes, _, _ in
             XCTAssertEqual(attributes[.font] as? NSFont, NSFont.systemFont(ofSize: NSFont.smallSystemFontSize))
             XCTAssertEqual((attributes[.paragraphStyle] as? NSParagraphStyle)?.alignment, .center)
@@ -98,6 +98,6 @@ final class LumenAboutPanelTests: XCTestCase {
     func testEmptyCreditListAddsNoHeading() throws {
         let options = LumenAboutPanel.options(bundle: try bundle([:]), credits: [], creditsHeading: "Acknowledgements")
         let text = try XCTUnwrap(options[.credits] as? NSAttributedString)
-        XCTAssertEqual(text.string, "github.com/jdotc1/LumenUI\nBuilt with Lumen \(LumenLibrary.version)")
+        XCTAssertEqual(text.string, "github.com/jdotc1/Lumen\nBuilt with Lumen \(LumenLibrary.version)")
     }
 }
