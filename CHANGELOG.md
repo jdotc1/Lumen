@@ -11,7 +11,7 @@ the people moving an app's pin:
 
 Apps pin exact commits; each release names its commit and tag.
 
-## Unreleased
+## 2.1.3 (2026-12-31)
 
 ### Visual
 - The Catalog's Overview no longer shows a banner about the running system.

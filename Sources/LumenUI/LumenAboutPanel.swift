@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The version of the linked LumenUI library, updated by the release script.
 public enum LumenLibrary {
-    public static let version = "2.1.2"
+    public static let version = "2.1.3"
 }
 
 /// One named credit line in the About panel; `url` makes the name a clickable link.

@@ -175,7 +175,7 @@ Add the package dependency and import `LumenUI` in your window content.
 
 ```swift
 // Package.swift
-.package(url: "https://github.com/jdotc1/Lumen.git", from: "2.1.2")   // or .package(path: "../Lumen")
+.package(url: "https://github.com/jdotc1/Lumen.git", from: "2.1.3")   // or .package(path: "../Lumen")
 // target
 .product(name: "LumenUI", package: "Lumen")
 ```
