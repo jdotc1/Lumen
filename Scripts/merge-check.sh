@@ -68,9 +68,11 @@ after_merge() {
 check() {
   local commit="$1" report="$results/$1.txt" build="$results/$1-build.log" outcome="$results/$1.new" name tree same
   tree=$(git rev-parse "$commit^{tree}")
-  local -a run
+  local -a run testrun
   read -r -a run <<<"$(git config --get lumen.run || true)"
   heavy() { ${run[@]+"${run[@]}"} "$@"; }
+  read -r -a testrun <<<"$(git config --get lumen.testrun || git config --get lumen.run || true)"
+  tests() { ${testrun[@]+"${testrun[@]}"} "$@"; }
   finish() { { cat "$outcome"; echo "commit $commit, checked $(date '+%F %T')"; echo "files $tree"; } > "$outcome.whole"; mv "$outcome.whole" "$report"; rm -f "$outcome"; }
   trap 'echo "FAIL: the check was stopped before it finished" > "$outcome"; finish; exit 1' INT TERM HUP
   for name in $(compgen -e); do
@@ -92,7 +94,7 @@ check() {
   elif ! (cd "$checkout" && heavy "${script%/*}/strict-build.sh") >> "$build" 2>&1; then
     { echo "FAIL: the build stopped"; grep -E 'error:' "$build" | sort -u | head -20; echo "    log: $build"; } > "$outcome"
   else
-    (cd "$checkout" && heavy Scripts/run-tests.py fast --report "$outcome")
+    (cd "$checkout" && tests Scripts/run-tests.py fast --report "$outcome")
     [[ -s "$outcome" ]] || echo "FAIL: the tests did not finish; see $results/$commit.log" > "$outcome"
   fi
   finish

@@ -11,6 +11,15 @@ the people moving an app's pin:
 
 Apps pin exact commits; each release names its commit and tag.
 
+## Unreleased
+
+### Visual
+- The Catalog's Overview no longer shows a banner about the running system.
+
+### Fixed
+- `Scripts/install-catalog.sh` strips the build folder's paths from the app, and installs nothing that still holds paths of
+  the home folder.
+
 ## 2.1.2 (2026-12-31)
 
 ### Fixed

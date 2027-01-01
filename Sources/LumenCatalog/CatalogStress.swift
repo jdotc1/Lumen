@@ -281,18 +281,3 @@ enum CatalogStress {
         fflush(stdout)
     }
 }
-
-/// Overview status for the package's macOS 27.0 minimum deployment target.
-struct CatalogOSBanner: View {
-    static let gates = ["Liquid Glass chrome", "native toolbar priorities", "document scene API", "window corner radii", "native menu image visibility"]
-    private var version: OperatingSystemVersion { ProcessInfo.processInfo.operatingSystemVersion }
-    private var meetsFloor: Bool { version.majorVersion >= 27 }
-
-    var body: some View {
-        let running = "macOS \(version.majorVersion).\(version.minorVersion)"
-        LumenBanner(meetsFloor ? "Floor 27.0 · " + Self.gates.joined(separator: ", ") + "."
-                               : "Lumen's floor is 27.0; \(Self.gates.joined(separator: ", ")) need it.",
-                    title: "\(running): macOS 27 gates \(meetsFloor ? "active" : "inactive")",
-                    tone: meetsFloor ? .info : .warning)
-    }
-}

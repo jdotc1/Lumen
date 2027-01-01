@@ -635,7 +635,7 @@ Scripts/merge-check.sh --install
 everything, as `Scripts/release.sh` does before a tag. The last line, needed once per clone, checks every
 merge into main in the background: a build without warnings and the fast tests, in a checkout of their
 own, with the outcome in `.build/merge-checks/`. To send those builds through a launcher, such as a build queue, set
-`git config lumen.run "<command>"`. Tests write only below `.build/`.
+`git config lumen.run "<command>"`. Test runs can have their own, `lumen.testrun`. Tests write only below `.build/`.
 
 The recorded pictures make up most of the history. `git clone --filter=blob:none` fetches only the ones a
 checkout needs. Keep build output outside the repository or in `.build`. Commits carry no assistant co-author trailers.

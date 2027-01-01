@@ -810,7 +810,6 @@ struct OverviewPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             PageHeader(title: "Lumen", summary: "Native structure, expressive surface. Every color here comes from the theme and passes the validator.")
-            CatalogOSBanner()
             CatalogScaledPreview(width: 620, height: 360) { LumenShowcase() }
         }
     }

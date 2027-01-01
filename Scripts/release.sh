@@ -27,8 +27,11 @@ grep -qF "from: \"$version\"" README.md || { echo "error: README.md doesn't tell
 before=$(git status --porcelain --untracked-files=all)
 # Heavy steps go through this checkout's own launcher, when it has one:
 #   git config lumen.run "<command that queues or supervises what follows it>"
+# and test runs, which compile nothing, through lumen.testrun where that is set.
 read -r -a run <<<"$(git config --get lumen.run || true)"
 heavy() { ${run[@]+"${run[@]}"} "$@"; }
+read -r -a testrun <<<"$(git config --get lumen.testrun || git config --get lumen.run || true)"
+tests() { ${testrun[@]+"${testrun[@]}"} "$@"; }
 # Test the version that will be tagged, with one version declaration. Until every check has passed the
 # change stays uncommitted, and any stop restores the file.
 version_file=Sources/LumenUI/LumenAboutPanel.swift
@@ -78,7 +81,7 @@ git show "$previous:Docs/reference/builtin-themes.json" > "$theme_report/previou
 python3 Scripts/release-theme-values.py "$scratch/debug/lumen-theme" \
   "$theme_report/previous.json" "$theme_report/current/builtin-themes.json" CHANGELOG.md "$version"
 echo "== Tests (goldens included)"
-heavy Scripts/run-tests.py release "$scratch"
+tests Scripts/run-tests.py release "$scratch"
 # The suite writes only to ignored folders. Anything new here was neither reviewed nor tested.
 after=$(git status --porcelain --untracked-files=all -- . ":!$version_file")
 [[ "$after" == "$before" ]] || { echo "error: the checks changed the checkout:" >&2; diff <(echo "$before") <(echo "$after") >&2 || true; exit 1; }

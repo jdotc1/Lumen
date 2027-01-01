@@ -11,7 +11,8 @@ import LumenConformance
 @MainActor final class LumenAuditProductionCompositionTests: XCTestCase {
     func testProductionBannerAndFourPointDisassemblyLines() throws {
         let views: [(String, AnyView, CGSize)] = [
-            ("banner", AnyView(CatalogOSBanner().padding(20)), CGSize(width: 748, height: 150)),
+            ("banner", AnyView(LumenBanner("Every file in this folder is listed below. Files added while the window is open appear after a moment, and removed ones stay until it closes.",
+                                           title: "Folder up to date", tone: .info).padding(20)), CGSize(width: 748, height: 150)),
             ("disassembly", AnyView(VStack(alignment: .leading, spacing: 4) {
                 ForEach(Array(["push rbp", "mov rbp, rsp", "sub rsp, 0x20", "call parse_header", "test eax, eax", "jne 0x100003f40", "leave", "ret"].enumerated()), id: \.offset) { index, line in
                     HStack(spacing: 16) {

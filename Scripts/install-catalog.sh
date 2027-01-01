@@ -23,6 +23,8 @@ mkdir -p "$BUNDLE/Contents/MacOS" "$BUNDLE/Contents/Resources"
 # Stamp the selected SDK while preserving the macOS 27 deployment floor.
 xcrun vtool -set-build-version macos 27.0 "$(xcrun --show-sdk-version)" -replace \
   -output "$BUNDLE/Contents/MacOS/LumenCatalog" "$SCRATCH/release/LumenCatalog"
+# The linker leaves the build folder's paths in the debugging symbols.
+strip -S -x "$BUNDLE/Contents/MacOS/LumenCatalog"
 cp "$WORK/Assets.car" "$WORK/LumenCatalog.icns" "$BUNDLE/Contents/Resources/"
 # LumenUI's resource bundle (its custom SF Symbols); Bundle.module looks for it in Resources.
 for resources in "$SCRATCH"/release/*.bundle; do
@@ -47,6 +49,10 @@ cat > "$BUNDLE/Contents/Info.plist" <<PLIST
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
+if grep -rlaF "$HOME/" "$BUNDLE" >&2; then
+  echo "error: the files above hold paths of this home folder; nothing was installed." >&2
+  exit 1
+fi
 codesign --force --sign - "$BUNDLE"
 
 if pgrep -x LumenCatalog >/dev/null; then
